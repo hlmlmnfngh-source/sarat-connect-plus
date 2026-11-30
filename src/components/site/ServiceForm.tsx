@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { PLANS, formatPercent, serviceWriteErrorMessage, useSellerPlan } from "@/lib/seller-plan";
 
 type Props = { serviceId?: string };
 
@@ -18,6 +19,7 @@ export function ServiceForm({ serviceId }: Props) {
   const [cats, setCats] = useState<{ id: string; name_ar: string }[]>([]);
   const [sellerReady, setSellerReady] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
+  const planQ = useSellerPlan(user?.id);
   const [form, setForm] = useState({
     title: "",
     description: "",
@@ -97,13 +99,19 @@ export function ServiceForm({ serviceId }: Props) {
       ? await supabase.from("services").update(payload).eq("id", serviceId)
       : await supabase.from("services").insert({ ...payload, seller_id: user.id });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      const limitReached = error.message.includes("SERVICE_LIMIT_REACHED");
+      return toast.error(serviceWriteErrorMessage(error.message), limitReached
+        ? { action: { label: "عرض الخطط", onClick: () => navigate({ to: "/pricing" }) } }
+        : undefined);
+    }
     toast.success(serviceId ? "تم تحديث الخدمة" : "تم نشر الخدمة بنجاح");
     navigate({ to: "/dashboard/seller" });
   };
 
-  const commission = (form.price * 0.2).toFixed(2);
-  const net = (form.price * 0.8).toFixed(2);
+  const plan = PLANS[planQ.data?.plan ?? "free"];
+  const commission = (form.price * plan.commission).toFixed(2);
+  const net = (form.price - Number(commission)).toFixed(2);
 
   return (
     <form onSubmit={submit} className="container mx-auto max-w-3xl space-y-6 px-4 py-12 lg:px-6">
@@ -146,8 +154,14 @@ export function ServiceForm({ serviceId }: Props) {
           <Input id="rev" type="number" min={0} value={form.revisions} onChange={(e) => setForm({ ...form, revisions: Number(e.target.value) })} />
         </div>
         <p className="text-sm text-muted-foreground sm:col-span-3">
-          عمولة المنصة ٢٠٪: <strong>${commission}</strong> — صافي أرباحك: <strong>${net}</strong>
+          عمولة المنصة ({formatPercent(plan.commission)} — خطة {plan.name}): <strong>${commission}</strong> — صافي أرباحك: <strong>${net}</strong>
         </p>
+        {plan.maxActiveServices !== null && (
+          <p className="text-xs text-muted-foreground sm:col-span-3">
+            تسمح الخطة المجانية بـ {plan.maxActiveServices} خدمات نشطة كحد أقصى.{" "}
+            <Link to="/pricing" className="font-bold text-accent hover:underline">رقِّ خطتك</Link> لخفض العمولة ونشر خدمات غير محدودة.
+          </p>
+        )}
       </Card>
 
       <Card className="space-y-4 p-6">

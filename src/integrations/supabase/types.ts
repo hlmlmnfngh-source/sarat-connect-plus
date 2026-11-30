@@ -231,6 +231,7 @@ export type Database = {
           id: string
           package_type: Database["public"]["Enums"]["package_type"] | null
           paid_at: string | null
+          commission_rate: number
           price: number
           project_id: string | null
           refunded_at: string | null
@@ -252,6 +253,7 @@ export type Database = {
           id?: string
           package_type?: Database["public"]["Enums"]["package_type"] | null
           paid_at?: string | null
+          commission_rate?: number
           price: number
           project_id?: string | null
           refunded_at?: string | null
@@ -273,6 +275,7 @@ export type Database = {
           id?: string
           package_type?: Database["public"]["Enums"]["package_type"] | null
           paid_at?: string | null
+          commission_rate?: number
           price?: number
           project_id?: string | null
           refunded_at?: string | null
@@ -545,6 +548,42 @@ export type Database = {
           },
         ]
       }
+      seller_subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean
+          created_at: string
+          current_period_end: string | null
+          plan: string
+          status: string
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          plan?: string
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          plan?: string
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       service_packages: {
         Row: {
           created_at: string
@@ -602,6 +641,7 @@ export type Database = {
           gallery_images: string[] | null
           id: string
           is_quick: boolean | null
+          featured_rank: number
           orders_count: number | null
           price: number
           rating: number | null
@@ -623,6 +663,7 @@ export type Database = {
           gallery_images?: string[] | null
           id?: string
           is_quick?: boolean | null
+          featured_rank?: number
           orders_count?: number | null
           price: number
           rating?: number | null
@@ -644,6 +685,7 @@ export type Database = {
           gallery_images?: string[] | null
           id?: string
           is_quick?: boolean | null
+          featured_rank?: number
           orders_count?: number | null
           price?: number
           rating?: number | null

@@ -7,6 +7,62 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "stripe-signature, content-type",
 };
 
+type SellerPlan = "free" | "pro" | "business";
+
+/**
+ * The plan is derived from the Stripe price on the subscription, never from
+ * metadata, so a tampered checkout cannot grant a higher plan.
+ */
+function planForPrice(priceId: string | undefined): SellerPlan {
+  if (priceId && priceId === Deno.env.get("STRIPE_PRICE_BUSINESS")) return "business";
+  if (priceId && priceId === Deno.env.get("STRIPE_PRICE_PRO")) return "pro";
+  return "free";
+}
+
+/**
+ * Re-reads the subscription from Stripe and upserts seller_subscriptions.
+ * Reading the current state (instead of trusting the event payload) makes
+ * out-of-order and replayed events harmless.
+ */
+async function syncSubscription(
+  stripe: Stripe,
+  // deno-lint-ignore no-explicit-any
+  admin: any,
+  subscriptionId: string,
+) {
+  const sub = await stripe.subscriptions.retrieve(subscriptionId);
+  const userId = sub.metadata?.user_id;
+  if (!userId) {
+    console.warn(`Subscription ${sub.id} has no user_id metadata; skipping`);
+    return;
+  }
+
+  const item = sub.items.data[0];
+  const plan = planForPrice(item?.price?.id);
+  if (plan === "free") {
+    console.warn(`Subscription ${sub.id} uses an unknown price ${item?.price?.id}`);
+  }
+  const periodEnd = item?.current_period_end;
+  const customerId =
+    typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+
+  const { error } = await admin.from("seller_subscriptions").upsert(
+    {
+      user_id: userId,
+      plan,
+      status: sub.status,
+      stripe_customer_id: customerId,
+      stripe_subscription_id: sub.id,
+      current_period_end: periodEnd
+        ? new Date(periodEnd * 1000).toISOString()
+        : null,
+      cancel_at_period_end: Boolean(sub.cancel_at_period_end),
+    },
+    { onConflict: "user_id" },
+  );
+  if (error) throw error;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -118,13 +174,25 @@ serve(async (req) => {
        * - records the Stripe event
        * - activates the order
        * - records buyer purchase
-       * - calculates seller 80%
+       * - calculates the seller share from the order's stored commission_rate
        * - adds seller amount to pending balance
        * - writes wallet ledger entry
        */
       case "checkout.session.completed": {
         const session =
           event.data.object as Stripe.Checkout.Session;
+
+        // Seller plan purchase: no order involved.
+        if (session.mode === "subscription") {
+          const subscriptionId =
+            typeof session.subscription === "string"
+              ? session.subscription
+              : session.subscription?.id;
+          if (subscriptionId) {
+            await syncSubscription(stripe, admin, subscriptionId);
+          }
+          break;
+        }
 
         const orderId = session.metadata?.order_id;
 
@@ -328,18 +396,34 @@ serve(async (req) => {
         break;
       }
 
+      /*
+       * ==========================================
+       * SELLER SUBSCRIPTIONS
+       * ==========================================
+       */
+      case "customer.subscription.created":
+      case "customer.subscription.updated":
+      case "customer.subscription.deleted": {
+        const sub = event.data.object as Stripe.Subscription;
+        await syncSubscription(stripe, admin, sub.id);
+        break;
+      }
+
       default:
         break;
     }
 
     /*
-     * For events other than checkout.session.completed,
-     * record the event after successful processing.
+     * Record the event after successful processing.
      *
-     * checkout.session.completed is already recorded
-     * atomically by record_seller_pending_payment.
+     * A paid order checkout is already recorded atomically by
+     * record_seller_pending_payment; subscription checkouts are not.
      */
-    if (event.type !== "checkout.session.completed") {
+    const recordedByPaymentFunction =
+      event.type === "checkout.session.completed" &&
+      (event.data.object as Stripe.Checkout.Session).mode !== "subscription";
+
+    if (!recordedByPaymentFunction) {
       const { error: eventInsertError } =
         await admin
           .from("stripe_events")

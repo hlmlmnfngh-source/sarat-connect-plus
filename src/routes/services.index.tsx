@@ -98,7 +98,8 @@ function ServicesPage() {
         case "price_asc": q = q.order("price", { ascending: true }); break;
         case "price_desc": q = q.order("price", { ascending: false }); break;
         case "rating": q = q.order("rating", { ascending: false, nullsFirst: false }); break;
-        default: q = q.order("created_at", { ascending: false });
+        // Paid plans rank higher (featured_rank is set server-side from the seller's plan).
+        default: q = q.order("featured_rank", { ascending: false }).order("created_at", { ascending: false });
       }
       const { data, error } = await q.limit(60);
       if (error) throw error;
