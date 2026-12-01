@@ -160,4 +160,84 @@ BEGIN
   RAISE NOTICE '[OK] policies match expected shape';
 END $$;
 
+-- --------------------------------------------------------------------------
+-- 5. Seller plans: commission, service limit and featured rank are enforced
+--    server-side and cannot be set by clients.
+--    Skipped until migration 20261130200000_seller_subscription_plans runs.
+-- --------------------------------------------------------------------------
+DO $$
+DECLARE
+  fn text;
+  body text;
+BEGIN
+  IF to_regclass('public.seller_subscriptions') IS NULL THEN
+    RAISE NOTICE '[SKIP] seller plan checks: migration not applied yet';
+    RETURN;
+  END IF;
+
+  -- Plan rates.
+  IF public.plan_commission_rate('free') <> 0.20
+     OR public.plan_commission_rate('pro') <> 0.15
+     OR public.plan_commission_rate('business') <> 0.10
+     OR public.plan_commission_rate('anything-else') <> 0.20 THEN
+    RAISE EXCEPTION 'plan_commission_rate returns unexpected rates';
+  END IF;
+
+  -- Clients may only read their own subscription row; writes are webhook-only.
+  IF has_table_privilege('authenticated', 'public.seller_subscriptions', 'INSERT')
+     OR has_table_privilege('authenticated', 'public.seller_subscriptions', 'UPDATE')
+     OR has_table_privilege('authenticated', 'public.seller_subscriptions', 'DELETE')
+     OR has_table_privilege('anon', 'public.seller_subscriptions', 'SELECT') THEN
+    RAISE EXCEPTION 'seller_subscriptions must be read-only for clients';
+  END IF;
+  IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.seller_subscriptions'::regclass) THEN
+    RAISE EXCEPTION 'RLS must be enabled on seller_subscriptions';
+  END IF;
+
+  -- Helpers and triggers must not be callable by clients.
+  FOREACH fn IN ARRAY ARRAY[
+    'get_seller_plan(uuid)', 'plan_commission_rate(text)',
+    'get_seller_commission_rate(uuid)', 'plan_featured_rank(text)',
+    'orders_guard_commission()', 'services_enforce_plan_limit()',
+    'services_set_featured_rank()', 'seller_subscriptions_sync_rank()',
+    'record_seller_pending_payment(uuid,text,text,text,numeric,text)',
+    'record_refund_accounting(uuid,text,text,numeric,text)'
+  ] LOOP
+    IF has_function_privilege('authenticated', 'public.' || fn, 'EXECUTE')
+       OR has_function_privilege('anon', 'public.' || fn, 'EXECUTE') THEN
+      RAISE EXCEPTION 'public.% must not be EXECUTE-able by anon/authenticated', fn;
+    END IF;
+  END LOOP;
+
+  -- Triggers present.
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'orders_guard_commission_trg' AND tgrelid = 'public.orders'::regclass)
+     OR NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'services_plan_limit_trg' AND tgrelid = 'public.services'::regclass)
+     OR NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'services_featured_rank_trg' AND tgrelid = 'public.services'::regclass) THEN
+    RAISE EXCEPTION 'seller plan triggers are missing';
+  END IF;
+
+  -- Orders are created only by create-checkout (service_role).
+  IF EXISTS (SELECT 1 FROM pg_policy WHERE polrelid = 'public.orders'::regclass AND polcmd = 'a') THEN
+    RAISE EXCEPTION 'public.orders must not expose an INSERT policy to clients';
+  END IF;
+
+  -- Accounting must use the stored per-order rate, not a hardcoded split.
+  FOREACH fn IN ARRAY ARRAY['record_seller_pending_payment', 'record_refund_accounting'] LOOP
+    SELECT pg_get_functiondef(p.oid) INTO body
+      FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+      WHERE n.nspname = 'public' AND p.proname = fn;
+    IF body !~* 'commission_rate' OR body ~ '0\.80' THEN
+      RAISE EXCEPTION '% must derive the seller share from orders.commission_rate', fn;
+    END IF;
+  END LOOP;
+
+  -- Server-side order updates are allowed; clients still go through the checks.
+  SELECT pg_get_functiondef('public.orders_guard_update'::regproc) INTO body;
+  IF body !~* 'auth\.role\(\)' OR body !~* 'Not a party to this order' THEN
+    RAISE EXCEPTION 'orders_guard_update must allow service_role and still reject non-parties';
+  END IF;
+
+  RAISE NOTICE '[OK] seller plan enforcement intact';
+END $$;
+
 \echo 'SECURITY REGRESSION SUITE: OK'

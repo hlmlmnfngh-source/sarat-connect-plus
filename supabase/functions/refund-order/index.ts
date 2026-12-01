@@ -8,7 +8,6 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-const PLATFORM_COMMISSION_RATE = 0.2;
 const REFUNDABLE_STATUSES = new Set(["pending", "active"]);
 
 serve(async (req) => {

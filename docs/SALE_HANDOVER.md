@@ -82,3 +82,23 @@ Do not value the project only by development hours. Price depends on verified co
 - Capture fresh screenshots/video of current build.
 - Complete the acceptance checklist or prominently disclose unchecked items.
 - Define post-sale support period.
+## 10. Seller plans (Stripe Billing) setup
+Seller plans are enforced in the database (`supabase/migrations/20261130200000_seller_subscription_plans.sql`):
+
+| Plan | Commission | Active services | Listing rank |
+| --- | --- | --- | --- |
+| free | 20% | max 3 | 0 |
+| pro | 15% | unlimited | 1 |
+| business | 10% | unlimited | 2 |
+
+The commission is stored on each order at checkout (`orders.commission_rate`) and used for the Stripe application fee, wallet accounting and refunds.
+
+To enable paid plans:
+1. In Stripe, create two recurring monthly prices (Pro $19, Business $49 to match `/pricing`).
+2. Set Edge Function secrets `STRIPE_PRICE_PRO` and `STRIPE_PRICE_BUSINESS` to those price IDs.
+3. Deploy the `seller-billing` Edge Function.
+4. Add these events to the Stripe webhook endpoint (`stripe-webhook`): `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` (in addition to the existing payment, refund and `account.updated` events).
+5. Enable the Stripe Billing customer portal (plan switching and cancellation).
+6. Test in Stripe test mode: subscribe, confirm `seller_subscriptions` updates and the rate on a new order, cancel, confirm the seller returns to free at period end.
+
+Without the price secrets, the pricing page shows the plans but checkout returns "This plan is not available yet"; all sellers stay on the free plan.

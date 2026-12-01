@@ -27,9 +27,6 @@ type Body = {
   requirements?: string;
 };
 
-// Platform commission on every order (destination charge application fee).
-const PLATFORM_FEE_RATE = 0.2;
-
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -145,6 +142,20 @@ serve(async (req) => {
     const origin = req.headers.get("origin");
     if (!origin) throw new Error("Missing checkout origin");
 
+    // Commission comes from the seller's plan (free 20%, pro 15%, business
+    // 10%). It is stored on the order so the Stripe application fee, the
+    // wallet accounting and any later refund all use the same rate, even if
+    // the seller changes plan before the order completes.
+    const { data: rateData, error: rateErr } = await admin.rpc(
+      "get_seller_commission_rate",
+      { p_seller_id: sellerId },
+    );
+    if (rateErr) throw new Error("Could not resolve the seller's commission rate");
+    const commissionRate = Number(rateData);
+    if (!Number.isFinite(commissionRate) || commissionRate < 0 || commissionRate > 1) {
+      throw new Error("Invalid commission rate");
+    }
+
     // Create pending order
     const { data: order, error: orderErr } = await admin
       .from("orders")
@@ -155,6 +166,7 @@ serve(async (req) => {
         project_id: projectId,
         package_type: packageType,
         price: amountUsd,
+        commission_rate: commissionRate,
         status: "pending",
         requirements: body.requirements ?? null,
       })
@@ -168,7 +180,10 @@ serve(async (req) => {
     const customerId = customers.data[0]?.id;
 
     const totalCents = Math.round(amountUsd * 100);
-    const applicationFeeCents = Math.round(totalCents * PLATFORM_FEE_RATE);
+    // Must equal price - ROUND(price * (1 - rate), 2) as computed by
+    // record_seller_pending_payment, so Stripe's split matches the wallet.
+    const sellerNetCents = Math.round(totalCents * (1 - commissionRate));
+    const applicationFeeCents = totalCents - sellerNetCents;
 
     let session: Stripe.Checkout.Session;
     try {
@@ -187,8 +202,8 @@ serve(async (req) => {
         },
       ],
       // Destination charge: the platform is the merchant of record, Stripe
-      // moves the net 80% to the seller's connected account automatically and
-      // the 20% application fee stays on the platform balance.
+      // moves the seller's net share to their connected account and the
+      // application fee (the order's commission) stays on the platform.
       payment_intent_data: {
         application_fee_amount: applicationFeeCents,
         transfer_data: { destination: sellerProfile.stripe_account_id },
