@@ -7,6 +7,7 @@ import { PageShell } from "@/components/site/PageShell";
 import { Button } from "@/components/ui/button";
 import { TransactionDetailsDialog, type TxnLike } from "@/components/TransactionDetailsDialog";
 import { ReviewDialog } from "@/components/ReviewDialog";
+import { runOrderAction } from "@/lib/order-workflow";
 
 export const Route = createFileRoute("/dashboard/buyer")({
   head: () => ({ meta: [{ title: "لوحة تحكم المشتري — سرعات" }, { name: "robots", content: "noindex" }] }),
@@ -33,6 +34,7 @@ const STATUS_LABELS: Record<string, string> = {
   pending: "قيد الانتظار",
   active: "نشط",
   delivered: "تم التسليم",
+  revision: "قيد التعديل",
   completed: "مكتمل",
   cancelled: "ملغي",
   disputed: "نزاع",
@@ -97,11 +99,9 @@ function BuyerDashboard() {
     setActionError(null);
     setUpdatingId(orderId);
     try {
-      const { error } = await supabase
-        .from("orders")
-        .update({ status: "completed", completed_at: new Date().toISOString() })
-        .eq("id", orderId);
-      if (error) throw error;
+      // Completion must go through order-workflow so the seller's funds are
+      // released atomically; clients cannot change order status directly.
+      await runOrderAction(orderId, "complete");
       await loadAll();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "تعذّر تحديث الطلب");
@@ -130,7 +130,7 @@ function BuyerDashboard() {
     }
   }
 
-  const activeOrders = orders.filter((o) => ["pending", "active", "delivered"].includes(o.status)).length;
+  const activeOrders = orders.filter((o) => ["pending", "active", "delivered", "revision"].includes(o.status)).length;
   const balance = refunded; // buyer wallet credit from refunds
 
   return (

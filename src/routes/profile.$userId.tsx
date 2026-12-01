@@ -21,7 +21,7 @@ export const Route = createFileRoute("/profile/$userId")({
     ],
   }),
   component: PublicProfile,
-  errorComponent: ({ error }) => <div className="p-10 text-center text-sm text-muted-foreground">{error.message}</div>,
+  errorComponent: ({ error }) => <div className="p-10 text-center text-sm text-muted-foreground">{error instanceof Error ? error.message : "حدث خطأ غير متوقع"}</div>,
   notFoundComponent: () => <div className="p-10 text-center">المستخدم غير موجود</div>,
 });
 

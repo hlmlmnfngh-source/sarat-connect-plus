@@ -240,4 +240,51 @@ BEGIN
   RAISE NOTICE '[OK] seller plan enforcement intact';
 END $$;
 
+-- --------------------------------------------------------------------------
+-- 6. Launch fixes: order status is server-only, contact form table exists,
+--    profile relationships resolve for PostgREST embeds.
+--    Skipped until migrations 20261201000000..20261201000200 run.
+-- --------------------------------------------------------------------------
+DO $$
+DECLARE
+  body text;
+  fk text;
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_enum e JOIN pg_type t ON t.oid = e.enumtypid
+    WHERE t.typname = 'order_status' AND e.enumlabel = 'revision'
+  ) THEN
+    RAISE NOTICE '[SKIP] launch fix checks: migrations not applied yet';
+    RETURN;
+  END IF;
+
+  SELECT pg_get_functiondef('public.orders_guard_update'::regproc) INTO body;
+  IF body !~* 'NEW\.status IS DISTINCT FROM OLD\.status'
+     OR body !~* 'NEW\.commission_rate IS DISTINCT FROM OLD\.commission_rate'
+     OR body !~* 'Sellers update orders through the order workflow' THEN
+    RAISE EXCEPTION 'orders_guard_update must block client status/payment changes';
+  END IF;
+
+  IF to_regclass('public.contact_messages') IS NULL THEN
+    RAISE EXCEPTION 'public.contact_messages is missing (contact form)';
+  END IF;
+  IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.contact_messages'::regclass) THEN
+    RAISE EXCEPTION 'RLS must be enabled on contact_messages';
+  END IF;
+  IF has_table_privilege('anon', 'public.contact_messages', 'SELECT') THEN
+    RAISE EXCEPTION 'anon must not read contact_messages';
+  END IF;
+
+  FOREACH fk IN ARRAY ARRAY['services_seller_id_fkey', 'projects_buyer_id_fkey', 'proposals_freelancer_id_fkey'] LOOP
+    IF NOT EXISTS (
+      SELECT 1 FROM pg_constraint
+      WHERE conname = fk AND confrelid = 'public.profiles'::regclass
+    ) THEN
+      RAISE EXCEPTION '% must reference public.profiles (PostgREST embeds)', fk;
+    END IF;
+  END LOOP;
+
+  RAISE NOTICE '[OK] launch fixes intact';
+END $$;
+
 \echo 'SECURITY REGRESSION SUITE: OK'

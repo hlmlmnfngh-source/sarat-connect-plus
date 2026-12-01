@@ -316,7 +316,7 @@ serve(async (req) => {
           .from("order_revisions")
           .insert({
             order_id: orderId,
-            buyer_id: user.id,
+            requested_by: user.id,
             message,
           });
 

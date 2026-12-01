@@ -18,7 +18,7 @@ export const Route = createFileRoute("/projects/$id")({
   }),
   component: ProjectDetail,
   errorComponent: ({ error }) => (
-    <div className="p-8 text-center text-sm text-muted-foreground">{error.message}</div>
+    <div className="p-8 text-center text-sm text-muted-foreground">{error instanceof Error ? error.message : "حدث خطأ غير متوقع"}</div>
   ),
   notFoundComponent: () => (
     <div className="p-16 text-center">
