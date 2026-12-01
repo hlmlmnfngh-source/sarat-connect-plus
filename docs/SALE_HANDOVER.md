@@ -99,6 +99,8 @@ To enable paid plans:
 3. Deploy the `seller-billing` Edge Function.
 4. Add these events to the Stripe webhook endpoint (`stripe-webhook`): `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` (in addition to the existing payment, refund and `account.updated` events).
 5. Enable the Stripe Billing customer portal (plan switching and cancellation).
+
+Seller payout onboarding (`account.updated`) comes from connected accounts, so it needs a separate **Connect** webhook endpoint pointing at the same `stripe-webhook` URL. Put its signing secret in `STRIPE_CONNECT_WEBHOOK_SECRET` (optional: onboarding status is also synced when the seller returns from Stripe).
 6. Test in Stripe test mode: subscribe, confirm `seller_subscriptions` updates and the rate on a new order, cancel, confirm the seller returns to free at period end.
 
 Without the price secrets, the pricing page shows the plans but checkout returns "This plan is not available yet"; all sellers stay on the free plan.
