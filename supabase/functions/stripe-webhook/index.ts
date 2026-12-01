@@ -98,16 +98,33 @@ serve(async (req) => {
     });
   }
 
-  let event: Stripe.Event;
+  /*
+   * Stripe signs platform events and connected-account (Connect) events
+   * with different endpoint secrets. Both endpoints point here, so accept
+   * either. STRIPE_CONNECT_WEBHOOK_SECRET is optional.
+   */
+  const secrets = [
+    webhookSecret,
+    Deno.env.get("STRIPE_CONNECT_WEBHOOK_SECRET"),
+  ].filter((s): s is string => Boolean(s));
 
-  try {
-    event = await stripe.webhooks.constructEventAsync(
-      body,
-      signature,
-      webhookSecret,
-    );
-  } catch (error) {
-    console.error("Stripe signature verification failed:", error);
+  let event: Stripe.Event | null = null;
+
+  for (const secret of secrets) {
+    try {
+      event = await stripe.webhooks.constructEventAsync(
+        body,
+        signature,
+        secret,
+      );
+      break;
+    } catch {
+      // Try the next secret.
+    }
+  }
+
+  if (!event) {
+    console.error("Stripe signature verification failed for all configured secrets");
 
     return new Response("Invalid signature", {
       status: 400,
