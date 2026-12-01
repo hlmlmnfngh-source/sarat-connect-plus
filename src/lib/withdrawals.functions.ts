@@ -19,15 +19,16 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
       throw new Error(`Minimum withdrawal amount is $${MIN_WITHDRAWAL}.`);
     }
 
-    const { data: result, error } = await supabaseAdmin.rpc("request_withdrawal_internal" as never, {
+    const { data: rpcResult, error } = await supabaseAdmin.rpc("request_withdrawal_internal", {
       p_user_id: context.userId,
       p_amount: amount,
-    } as never);
+    });
 
     if (error) {
       throw new Error(error.message || "Could not submit your withdrawal request.");
     }
 
+    const result = rpcResult as { ok?: boolean } | null;
     if (!result?.ok) {
       throw new Error("Could not submit your withdrawal request.");
     }

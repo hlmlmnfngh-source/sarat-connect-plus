@@ -20,6 +20,7 @@ const STATUS_LABELS: Record<string, string> = {
   pending: "قيد الانتظار",
   active: "نشط",
   delivered: "تم التسليم",
+  revision: "قيد التعديل",
   completed: "مكتمل",
   cancelled: "ملغي",
   disputed: "نزاع",
@@ -55,7 +56,7 @@ function SellerDashboard() {
     setReviewedOrders((myReviews ?? []).map((r) => r.order_id));
     setStats((s) => ({
       ...s,
-      activeOrders: list.filter((o) => ["active", "delivered"].includes(o.status)).length,
+      activeOrders: list.filter((o) => ["active", "delivered", "revision"].includes(o.status)).length,
       completedOrders: list.filter((o) => o.status === "completed").length,
     }));
   }

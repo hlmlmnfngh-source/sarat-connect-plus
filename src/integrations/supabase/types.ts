@@ -6,6 +6,11 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[]
 
+// Generated from the live Speeds database on 2026-12-01 with the Supabase
+// type generator, plus the objects added by the pending migrations
+// 20261130200000 (seller_subscriptions, orders.commission_rate,
+// services.featured_rank), 20261201000000 (order_status 'revision') and
+// 20261201000100 (contact_messages). Regenerate after applying migrations.
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
@@ -221,9 +226,77 @@ export type Database = {
         }
         Relationships: []
       }
+      order_deliveries: {
+        Row: {
+          attachments: string[] | null
+          created_at: string
+          id: string
+          message: string
+          order_id: string
+          seller_id: string
+        }
+        Insert: {
+          attachments?: string[] | null
+          created_at?: string
+          id?: string
+          message: string
+          order_id: string
+          seller_id: string
+        }
+        Update: {
+          attachments?: string[] | null
+          created_at?: string
+          id?: string
+          message?: string
+          order_id?: string
+          seller_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_deliveries_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_revisions: {
+        Row: {
+          created_at: string
+          id: string
+          message: string
+          order_id: string
+          requested_by: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message: string
+          order_id: string
+          requested_by: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string
+          order_id?: string
+          requested_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_revisions_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           buyer_id: string
+          commission_rate: number
           completed_at: string | null
           created_at: string
           deadline: string | null
@@ -231,7 +304,6 @@ export type Database = {
           id: string
           package_type: Database["public"]["Enums"]["package_type"] | null
           paid_at: string | null
-          commission_rate: number
           price: number
           project_id: string | null
           refunded_at: string | null
@@ -246,6 +318,7 @@ export type Database = {
         }
         Insert: {
           buyer_id: string
+          commission_rate?: number
           completed_at?: string | null
           created_at?: string
           deadline?: string | null
@@ -253,7 +326,6 @@ export type Database = {
           id?: string
           package_type?: Database["public"]["Enums"]["package_type"] | null
           paid_at?: string | null
-          commission_rate?: number
           price: number
           project_id?: string | null
           refunded_at?: string | null
@@ -268,6 +340,7 @@ export type Database = {
         }
         Update: {
           buyer_id?: string
+          commission_rate?: number
           completed_at?: string | null
           created_at?: string
           deadline?: string | null
@@ -275,7 +348,6 @@ export type Database = {
           id?: string
           package_type?: Database["public"]["Enums"]["package_type"] | null
           paid_at?: string | null
-          commission_rate?: number
           price?: number
           project_id?: string | null
           refunded_at?: string | null
@@ -318,8 +390,7 @@ export type Database = {
           identity_document_path: string | null
           is_verified: boolean | null
           languages: string[] | null
-          phone: string | null
-          phone_verified: boolean
+          portfolio_samples: string[]
           rating: number | null
           response_time_hours: number | null
           reviews_count: number | null
@@ -333,7 +404,10 @@ export type Database = {
           total_orders: number | null
           updated_at: string
           username: string | null
+          verification_notes: string | null
+          verification_reviewed_at: string | null
           verification_status: string
+          verification_submitted_at: string | null
           years_experience: number | null
         }
         Insert: {
@@ -348,8 +422,7 @@ export type Database = {
           identity_document_path?: string | null
           is_verified?: boolean | null
           languages?: string[] | null
-          phone?: string | null
-          phone_verified?: boolean
+          portfolio_samples?: string[]
           rating?: number | null
           response_time_hours?: number | null
           reviews_count?: number | null
@@ -363,7 +436,10 @@ export type Database = {
           total_orders?: number | null
           updated_at?: string
           username?: string | null
+          verification_notes?: string | null
+          verification_reviewed_at?: string | null
           verification_status?: string
+          verification_submitted_at?: string | null
           years_experience?: number | null
         }
         Update: {
@@ -378,8 +454,7 @@ export type Database = {
           identity_document_path?: string | null
           is_verified?: boolean | null
           languages?: string[] | null
-          phone?: string | null
-          phone_verified?: boolean
+          portfolio_samples?: string[]
           rating?: number | null
           response_time_hours?: number | null
           reviews_count?: number | null
@@ -393,7 +468,10 @@ export type Database = {
           total_orders?: number | null
           updated_at?: string
           username?: string | null
+          verification_notes?: string | null
+          verification_reviewed_at?: string | null
           verification_status?: string
+          verification_submitted_at?: string | null
           years_experience?: number | null
         }
         Relationships: []
@@ -452,6 +530,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "projects_buyer_id_fkey"
+            columns: ["buyer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "projects_category_id_fkey"
             columns: ["category_id"]
             isOneToOne: false
@@ -498,6 +583,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "proposals_freelancer_id_fkey"
+            columns: ["freelancer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "proposals_project_id_fkey"
             columns: ["project_id"]
@@ -637,14 +729,17 @@ export type Database = {
           created_at: string
           delivery_days: number
           description: string
+          featured_rank: number
           features: string[] | null
           gallery_images: string[] | null
           id: string
           is_quick: boolean | null
-          featured_rank: number
+          moderation_note: string | null
           orders_count: number | null
           price: number
           rating: number | null
+          reviewed_at: string | null
+          reviewed_by: string | null
           reviews_count: number | null
           revisions: number | null
           seller_id: string
@@ -659,14 +754,17 @@ export type Database = {
           created_at?: string
           delivery_days?: number
           description: string
+          featured_rank?: number
           features?: string[] | null
           gallery_images?: string[] | null
           id?: string
           is_quick?: boolean | null
-          featured_rank?: number
+          moderation_note?: string | null
           orders_count?: number | null
           price: number
           rating?: number | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           reviews_count?: number | null
           revisions?: number | null
           seller_id: string
@@ -681,14 +779,17 @@ export type Database = {
           created_at?: string
           delivery_days?: number
           description?: string
+          featured_rank?: number
           features?: string[] | null
           gallery_images?: string[] | null
           id?: string
           is_quick?: boolean | null
-          featured_rank?: number
+          moderation_note?: string | null
           orders_count?: number | null
           price?: number
           rating?: number | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           reviews_count?: number | null
           revisions?: number | null
           seller_id?: string
@@ -699,6 +800,13 @@ export type Database = {
           views?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "services_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "services_category_id_fkey"
             columns: ["category_id"]
@@ -792,6 +900,90 @@ export type Database = {
         }
         Relationships: []
       }
+      wallet_accounts: {
+        Row: {
+          available_balance: number
+          created_at: string
+          currency: string
+          pending_balance: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          available_balance?: number
+          created_at?: string
+          currency?: string
+          pending_balance?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          available_balance?: number
+          created_at?: string
+          currency?: string
+          pending_balance?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wallet_ledger: {
+        Row: {
+          amount: number
+          bucket: string
+          created_at: string
+          currency: string
+          description: string | null
+          entry_type: string
+          external_reference: string | null
+          id: string
+          order_id: string | null
+          transaction_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          bucket: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          entry_type: string
+          external_reference?: string | null
+          id?: string
+          order_id?: string | null
+          transaction_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          bucket?: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          entry_type?: string
+          external_reference?: string | null
+          id?: string
+          order_id?: string | null
+          transaction_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_ledger_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wallet_ledger_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: false
+            referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       withdrawal_requests: {
         Row: {
           amount: number
@@ -827,6 +1019,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      complete_order_and_release: {
+        Args: { p_order_id: string }
+        Returns: Json
+      }
       get_my_financials: {
         Args: never
         Returns: {
@@ -840,6 +1036,40 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      record_refund_accounting: {
+        Args: {
+          p_currency?: string
+          p_order_id: string
+          p_payment_intent_id: string
+          p_refund_amount: number
+          p_refund_id: string
+        }
+        Returns: Json
+      }
+      record_seller_pending_payment: {
+        Args: {
+          p_currency?: string
+          p_gross_amount: number
+          p_order_id: string
+          p_stripe_event_id: string
+          p_stripe_payment_intent_id: string
+          p_stripe_session_id: string
+        }
+        Returns: Json
+      }
+      release_seller_pending_payment: {
+        Args: { p_order_id: string }
+        Returns: Json
+      }
+      request_withdrawal: { Args: { p_amount: number }; Returns: Json }
+      request_withdrawal_internal: {
+        Args: { p_amount: number; p_user_id: string }
+        Returns: Json
+      }
+      reverse_withdrawal: {
+        Args: { p_reason?: string; p_withdrawal_id: string }
+        Returns: Json
       }
     }
     Enums: {
@@ -856,6 +1086,7 @@ export type Database = {
         | "pending"
         | "active"
         | "delivered"
+        | "revision"
         | "completed"
         | "cancelled"
         | "disputed"
@@ -1008,6 +1239,7 @@ export const Constants = {
         "pending",
         "active",
         "delivered",
+        "revision",
         "completed",
         "cancelled",
         "disputed",

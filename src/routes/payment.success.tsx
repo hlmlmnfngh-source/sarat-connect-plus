@@ -15,7 +15,7 @@ export const Route = createFileRoute("/payment/success")({
   component: PaymentSuccess,
   errorComponent: ({ error }) => (
     <div className="p-8 text-center text-sm text-muted-foreground">
-      {error.message}
+      {error instanceof Error ? error.message : "حدث خطأ غير متوقع"}
     </div>
   ),
   notFoundComponent: () => <div className="p-8 text-center">Not found</div>,

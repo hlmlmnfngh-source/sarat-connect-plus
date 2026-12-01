@@ -86,7 +86,7 @@ export const Route = createFileRoute("/wallet")({
   component: WalletPage,
   errorComponent: ({ error }) => (
     <div className="p-8 text-center text-sm text-muted-foreground">
-      {error.message}
+      {error instanceof Error ? error.message : "حدث خطأ غير متوقع"}
     </div>
   ),
   notFoundComponent: () => (

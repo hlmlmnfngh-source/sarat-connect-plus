@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as BlogRouteImport } from './routes/blog'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FastServicesRouteImport } from './routes/fast-services'
 import { Route as FavoritesRouteImport } from './routes/favorites'
@@ -24,7 +23,6 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SecurityRouteImport } from './routes/security'
 import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as SkillsTestRouteImport } from './routes/skills-test'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VerificationRouteImport } from './routes/verification'
 import { Route as WalletRouteImport } from './routes/wallet'
@@ -56,11 +54,6 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BlogRoute = BlogRouteImport.update({
-  id: '/blog',
-  path: '/blog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -121,11 +114,6 @@ const SecurityRoute = SecurityRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SkillsTestRoute = SkillsTestRouteImport.update({
-  id: '/skills-test',
-  path: '/skills-test',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -242,7 +230,6 @@ const ServicesIdEditRoute = ServicesIdEditRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
   '/fast-services': typeof FastServicesRoute
   '/favorites': typeof FavoritesRoute
@@ -255,7 +242,6 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/security': typeof SecurityRoute
   '/settings': typeof SettingsRoute
-  '/skills-test': typeof SkillsTestRoute
   '/terms': typeof TermsRoute
   '/verification': typeof VerificationRoute
   '/wallet': typeof WalletRoute
@@ -282,7 +268,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
   '/fast-services': typeof FastServicesRoute
   '/favorites': typeof FavoritesRoute
@@ -295,7 +280,6 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/security': typeof SecurityRoute
   '/settings': typeof SettingsRoute
-  '/skills-test': typeof SkillsTestRoute
   '/terms': typeof TermsRoute
   '/verification': typeof VerificationRoute
   '/wallet': typeof WalletRoute
@@ -323,7 +307,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
   '/fast-services': typeof FastServicesRoute
   '/favorites': typeof FavoritesRoute
@@ -336,7 +319,6 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/security': typeof SecurityRoute
   '/settings': typeof SettingsRoute
-  '/skills-test': typeof SkillsTestRoute
   '/terms': typeof TermsRoute
   '/verification': typeof VerificationRoute
   '/wallet': typeof WalletRoute
@@ -365,7 +347,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
-    | '/blog'
     | '/contact'
     | '/fast-services'
     | '/favorites'
@@ -378,7 +359,6 @@ export interface FileRouteTypes {
     | '/search'
     | '/security'
     | '/settings'
-    | '/skills-test'
     | '/terms'
     | '/verification'
     | '/wallet'
@@ -405,7 +385,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
-    | '/blog'
     | '/contact'
     | '/fast-services'
     | '/favorites'
@@ -418,7 +397,6 @@ export interface FileRouteTypes {
     | '/search'
     | '/security'
     | '/settings'
-    | '/skills-test'
     | '/terms'
     | '/verification'
     | '/wallet'
@@ -445,7 +423,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
-    | '/blog'
     | '/contact'
     | '/fast-services'
     | '/favorites'
@@ -458,7 +435,6 @@ export interface FileRouteTypes {
     | '/search'
     | '/security'
     | '/settings'
-    | '/skills-test'
     | '/terms'
     | '/verification'
     | '/wallet'
@@ -486,7 +462,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  BlogRoute: typeof BlogRoute
   ContactRoute: typeof ContactRoute
   FastServicesRoute: typeof FastServicesRoute
   FavoritesRoute: typeof FavoritesRoute
@@ -499,7 +474,6 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   SecurityRoute: typeof SecurityRoute
   SettingsRoute: typeof SettingsRoute
-  SkillsTestRoute: typeof SkillsTestRoute
   TermsRoute: typeof TermsRoute
   VerificationRoute: typeof VerificationRoute
   WalletRoute: typeof WalletRoute
@@ -538,13 +512,6 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/blog': {
-      id: '/blog'
-      path: '/blog'
-      fullPath: '/blog'
-      preLoaderRoute: typeof BlogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -629,13 +596,6 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/skills-test': {
-      id: '/skills-test'
-      path: '/skills-test'
-      fullPath: '/skills-test'
-      preLoaderRoute: typeof SkillsTestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -798,7 +758,6 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  BlogRoute: BlogRoute,
   ContactRoute: ContactRoute,
   FastServicesRoute: FastServicesRoute,
   FavoritesRoute: FavoritesRoute,
@@ -811,7 +770,6 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   SecurityRoute: SecurityRoute,
   SettingsRoute: SettingsRoute,
-  SkillsTestRoute: SkillsTestRoute,
   TermsRoute: TermsRoute,
   VerificationRoute: VerificationRoute,
   WalletRoute: WalletRoute,
