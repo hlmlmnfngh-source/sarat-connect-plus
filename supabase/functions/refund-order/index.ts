@@ -47,9 +47,17 @@ serve(async (req) => {
     }
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
+    // Orders are destination charges: the seller's share was transferred to
+    // their connected account at payment time. Without reverse_transfer the
+    // platform refunds the buyer from its own balance and the seller keeps
+    // the money, while our ledger already reverses the seller's earning.
+    // refund_application_fee returns the platform commission as well, so the
+    // buyer is made whole from the seller's share plus the platform fee.
     const refund = await stripe.refunds.create({
       payment_intent: order.stripe_payment_intent_id,
       reason: "requested_by_customer",
+      reverse_transfer: true,
+      refund_application_fee: true,
     });
 
     const { data: accounting, error: accountingError } =
