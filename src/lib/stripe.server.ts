@@ -41,3 +41,34 @@ export async function stripeRequest<T>(
   }
   return json;
 }
+
+/**
+ * Stripe API v2 (JSON bodies). Accounts v2 is still a preview API, so it must
+ * be called with a `.preview` version; v1 calls keep the basil version above.
+ * New Connect platforms cannot create v1 accounts any more.
+ */
+export const STRIPE_V2_VERSION = "2025-08-27.preview";
+
+export async function stripeV2Request<T>(
+  method: "GET" | "POST",
+  path: string,
+  body?: Record<string, unknown>,
+): Promise<T> {
+  const key = process.env["STRIPE_SECRET_KEY"];
+  if (!key) throw new Error("Stripe is not configured.");
+  const res = await fetch(`https://api.stripe.com/v2/${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "Stripe-Version": STRIPE_V2_VERSION,
+      ...(body ? { "Content-Type": "application/json" } : {}),
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  const json = (await res.json()) as T & { error?: { message?: string } };
+  if (!res.ok) {
+    console.error("Stripe v2 API error", path, json?.error);
+    throw new Error(json?.error?.message ?? "Stripe request failed.");
+  }
+  return json;
+}

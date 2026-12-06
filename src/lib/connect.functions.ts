@@ -2,12 +2,33 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-type StripeAccount = {
+/**
+ * Sellers are Stripe Connect accounts created with the Accounts v2 API using
+ * the `recipient` configuration: the platform takes the payment (destination
+ * charge) and transfers the seller's share to their Stripe balance. New
+ * platforms can no longer create Accounts v1 (`type: "express"`) accounts.
+ *
+ * A recipient account never has `charges_enabled`; it is ready to be paid
+ * when its `stripe_balance.stripe_transfers` capability is `active`.
+ */
+type CapabilityStatus = "active" | "pending" | "restricted" | "unsupported" | string;
+
+type V2Account = {
   id: string;
-  charges_enabled?: boolean;
-  payouts_enabled?: boolean;
-  details_submitted?: boolean;
+  configuration?: {
+    recipient?: {
+      capabilities?: {
+        stripe_balance?: {
+          stripe_transfers?: { requested?: boolean; status?: CapabilityStatus };
+        };
+      };
+    };
+  };
 };
+
+function transfersStatus(account: V2Account): CapabilityStatus | undefined {
+  return account.configuration?.recipient?.capabilities?.stripe_balance?.stripe_transfers?.status;
+}
 
 /** Current seller's Stripe Connect payout status. */
 export const getPayoutStatus = createServerFn({ method: "GET" })
@@ -28,35 +49,54 @@ export const getPayoutStatus = createServerFn({ method: "GET" })
   });
 
 /**
- * Creates (or reuses) the seller's Express account and returns a fresh
+ * Creates (or reuses) the seller's connected account and returns a fresh
  * Stripe-hosted onboarding link. Account links are single-use and short-lived,
  * so this is called every time the seller clicks "connect".
  */
 export const startConnectOnboarding = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { stripeRequest } = await import("@/lib/stripe.server");
+  .inputValidator((input: unknown) => {
+    const country = (input as { country?: unknown } | null)?.country;
+    if (country === undefined) return { country: undefined };
+    if (typeof country !== "string" || !/^[a-z]{2}$/i.test(country)) {
+      throw new Error("Choose the country where you will receive payouts.");
+    }
+    return { country: country.toLowerCase() };
+  })
+  .handler(async ({ context, data }) => {
+    const { stripeV2Request } = await import("@/lib/stripe.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const origin = new URL(getRequest().url).origin;
 
     const { data: profile } = await supabaseAdmin
       .from("profiles")
-      .select("stripe_account_id")
+      .select("stripe_account_id,full_name")
       .eq("id", context.userId)
       .maybeSingle();
 
     let accountId = profile?.stripe_account_id ?? null;
 
     if (!accountId) {
-      const account = await stripeRequest<StripeAccount>("accounts", {
-        type: "express",
-        email: context.claims?.email ?? undefined,
-        capabilities: {
-          card_payments: { requested: "true" },
-          transfers: { requested: "true" },
+      const email = context.claims?.email;
+      if (!email) throw new Error("Your account needs an email address before connecting payouts.");
+      // Stripe requires the country up front for recipient accounts and it
+      // cannot be changed later, so the seller chooses it.
+      if (!data.country) throw new Error("Choose the country where you will receive payouts.");
+
+      const account = await stripeV2Request<V2Account>("POST", "core/accounts", {
+        contact_email: email,
+        ...(profile?.full_name ? { display_name: profile.full_name } : {}),
+        dashboard: "express",
+        identity: { country: data.country, entity_type: "individual" },
+        defaults: {
+          responsibilities: { fees_collector: "application", losses_collector: "application" },
         },
-        business_type: "individual",
+        configuration: {
+          recipient: {
+            capabilities: { stripe_balance: { stripe_transfers: { requested: true } } },
+          },
+        },
         metadata: { sarat_user_id: context.userId },
       });
       accountId = account.id;
@@ -67,11 +107,16 @@ export const startConnectOnboarding = createServerFn({ method: "POST" })
       if (error) throw new Error("Could not save your payout account.");
     }
 
-    const link = await stripeRequest<{ url: string }>("account_links", {
+    const link = await stripeV2Request<{ url: string }>("POST", "core/account_links", {
       account: accountId,
-      type: "account_onboarding",
-      refresh_url: `${origin}/wallet?connect=refresh`,
-      return_url: `${origin}/wallet?connect=return`,
+      use_case: {
+        type: "account_onboarding",
+        account_onboarding: {
+          configurations: ["recipient"],
+          refresh_url: `${origin}/wallet?connect=refresh`,
+          return_url: `${origin}/wallet?connect=return`,
+        },
+      },
     });
 
     return { url: link.url };
@@ -79,13 +124,13 @@ export const startConnectOnboarding = createServerFn({ method: "POST" })
 
 /**
  * Pulls the live account state from Stripe and syncs the flags. Used when the
- * seller lands back on /wallet, so the UI is correct without waiting for the
- * account.updated webhook.
+ * seller lands back on /wallet, so the UI is correct without waiting for a
+ * webhook.
  */
 export const syncPayoutStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { stripeRequest } = await import("@/lib/stripe.server");
+    const { stripeV2Request } = await import("@/lib/stripe.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: profile } = await supabaseAdmin
@@ -97,19 +142,23 @@ export const syncPayoutStatus = createServerFn({ method: "POST" })
       return { hasAccount: false, chargesEnabled: false, payoutsEnabled: false, onboarded: false };
     }
 
-    const account = await stripeRequest<StripeAccount>(`accounts/${profile.stripe_account_id}`);
-    const chargesEnabled = Boolean(account.charges_enabled);
-    const payoutsEnabled = Boolean(account.payouts_enabled);
-    const onboarded = Boolean(account.details_submitted) && chargesEnabled && payoutsEnabled;
+    const account = await stripeV2Request<V2Account>(
+      "GET",
+      `core/accounts/${profile.stripe_account_id}?include=configuration.recipient`,
+    );
+    // The platform takes the payment and transfers the seller's share, so
+    // "can be paid" and "can be paid out" both mean the transfers capability
+    // is active.
+    const ready = transfersStatus(account) === "active";
 
     await supabaseAdmin
       .from("profiles")
       .update({
-        stripe_charges_enabled: chargesEnabled,
-        stripe_payouts_enabled: payoutsEnabled,
-        stripe_onboarded: onboarded,
+        stripe_charges_enabled: ready,
+        stripe_payouts_enabled: ready,
+        stripe_onboarded: ready,
       })
       .eq("id", context.userId);
 
-    return { hasAccount: true, chargesEnabled, payoutsEnabled, onboarded };
+    return { hasAccount: true, chargesEnabled: ready, payoutsEnabled: ready, onboarded: ready };
   });
