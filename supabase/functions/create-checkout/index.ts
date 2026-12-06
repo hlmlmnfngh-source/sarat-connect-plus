@@ -189,6 +189,10 @@ serve(async (req) => {
     try {
       session = await stripe.checkout.sessions.create({
       mode: "payment",
+      // Charge in USD only. With Adaptive Pricing the buyer can pay in a local
+      // currency, and record_seller_pending_payment (USD-only, exact amount
+      // match) would reject the paid order, leaving it stuck in pending.
+      adaptive_pricing: { enabled: false },
       customer: customerId,
       customer_email: customerId ? undefined : user.email,
       line_items: [

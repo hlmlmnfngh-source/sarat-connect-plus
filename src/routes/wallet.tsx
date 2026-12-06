@@ -14,6 +14,38 @@ import {
   type TxnLike,
 } from "@/components/TransactionDetailsDialog";
 
+// Countries where a seller can receive payouts. Stripe needs this before
+// onboarding and it cannot be changed afterwards; Stripe's form rejects
+// countries it does not support for the platform.
+const PAYOUT_COUNTRIES: [string, string][] = [
+  ["us", "United States"],
+  ["gb", "United Kingdom"],
+  ["ca", "Canada"],
+  ["au", "Australia"],
+  ["ae", "United Arab Emirates"],
+  ["de", "Germany"],
+  ["fr", "France"],
+  ["nl", "Netherlands"],
+  ["be", "Belgium"],
+  ["es", "Spain"],
+  ["it", "Italy"],
+  ["ie", "Ireland"],
+  ["at", "Austria"],
+  ["se", "Sweden"],
+  ["dk", "Denmark"],
+  ["no", "Norway"],
+  ["fi", "Finland"],
+  ["pt", "Portugal"],
+  ["ch", "Switzerland"],
+  ["pl", "Poland"],
+  ["sg", "Singapore"],
+  ["hk", "Hong Kong"],
+  ["jp", "Japan"],
+  ["nz", "New Zealand"],
+  ["mx", "Mexico"],
+  ["br", "Brazil"],
+];
+
 type WalletAccount = {
   user_id: string;
   available_balance: number;
@@ -154,6 +186,7 @@ function WalletPage() {
 
   const [connecting, setConnecting] = useState(false);
   const [connectError, setConnectError] = useState<string | null>(null);
+  const [payoutCountry, setPayoutCountry] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<TxnLike | null>(null);
 
@@ -272,7 +305,14 @@ function WalletPage() {
     setConnecting(true);
 
     try {
-      const { url } = await startOnboarding({});
+      if (!payout?.hasAccount && !payoutCountry) {
+        setConnectError("Choose the country where you will receive payouts.");
+        setConnecting(false);
+        return;
+      }
+      const { url } = await startOnboarding({
+        data: payout?.hasAccount ? {} : { country: payoutCountry },
+      });
       window.location.href = url;
     } catch (err) {
       setConnectError(
@@ -453,10 +493,24 @@ function WalletPage() {
               Connected
             </span>
           ) : (
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {!payout?.hasAccount && (
+              <select
+                aria-label="Payout country"
+                value={payoutCountry}
+                onChange={(e) => setPayoutCountry(e.target.value)}
+                className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+              >
+                <option value="">Payout country…</option>
+                {PAYOUT_COUNTRIES.map(([code, name]) => (
+                  <option key={code} value={code}>{name}</option>
+                ))}
+              </select>
+            )}
             <button
               type="button"
               onClick={handleConnect}
-              disabled={connecting}
+              disabled={connecting || (!payout?.hasAccount && !payoutCountry)}
               className="shrink-0 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
             >
               {connecting
@@ -465,6 +519,7 @@ function WalletPage() {
                   ? "Continue setup"
                   : "Connect payout account"}
             </button>
+            </div>
           )}
         </div>
       </section>

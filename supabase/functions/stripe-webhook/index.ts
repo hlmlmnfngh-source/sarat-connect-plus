@@ -383,16 +383,26 @@ serve(async (req) => {
         const account =
           event.data.object as Stripe.Account;
 
+        /*
+         * Sellers are Accounts v2 "recipient" accounts: the platform takes
+         * the payment and transfers the seller's share, so they never get
+         * charges_enabled. They are ready when the transfers capability is
+         * active. Legacy v1 accounts keep the old charges/payouts rule.
+         */
+        const transfersActive =
+          account.capabilities?.transfers === "active";
+
         const chargesEnabled =
-          Boolean(account.charges_enabled);
+          Boolean(account.charges_enabled) || transfersActive;
 
         const payoutsEnabled =
-          Boolean(account.payouts_enabled);
+          Boolean(account.payouts_enabled) || transfersActive;
 
         const onboarded =
-          Boolean(account.details_submitted) &&
-          chargesEnabled &&
-          payoutsEnabled;
+          transfersActive ||
+          (Boolean(account.details_submitted) &&
+            chargesEnabled &&
+            payoutsEnabled);
 
         const { error } = await admin
           .from("profiles")
