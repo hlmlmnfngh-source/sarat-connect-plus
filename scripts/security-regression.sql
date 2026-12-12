@@ -296,7 +296,7 @@ DECLARE
   body text := pg_get_functiondef('public.proposals_guard_update'::regproc);
 BEGIN
   IF body NOT ILIKE '%service_role%' THEN
-    RAISE NOTICE '[SKIP] proposal guard: migration 20261212000000 not applied yet';
+    RAISE NOTICE '[SKIP] proposal guard: migration 20261212123313 not applied yet';
     RETURN;
   END IF;
   IF body NOT ILIKE '%Buyer cannot modify proposal content fields%'
