@@ -287,4 +287,23 @@ BEGIN
   RAISE NOTICE '[OK] launch fixes intact';
 END $$;
 
+-- --------------------------------------------------------------------------
+-- 7. Project hires: the proposal guard lets the server finalise a paid hire
+--    but still keeps buyers away from proposal content.
+-- --------------------------------------------------------------------------
+DO $$
+DECLARE
+  body text := pg_get_functiondef('public.proposals_guard_update'::regproc);
+BEGIN
+  IF body NOT ILIKE '%service_role%' THEN
+    RAISE NOTICE '[SKIP] proposal guard: migration 20261212123313 not applied yet';
+    RETURN;
+  END IF;
+  IF body NOT ILIKE '%Buyer cannot modify proposal content fields%'
+     OR body NOT ILIKE '%Cannot change project_id or freelancer_id%' THEN
+    RAISE EXCEPTION 'proposals_guard_update lost its client checks';
+  END IF;
+  RAISE NOTICE '[OK] proposal guard intact';
+END $$;
+
 \echo 'SECURITY REGRESSION SUITE: OK'
