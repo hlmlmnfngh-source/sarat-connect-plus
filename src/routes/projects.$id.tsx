@@ -112,9 +112,9 @@ function ProjectDetail() {
   async function acceptProposal(proposalId: string, freelancerId: string, _proposalPrice: number) {
     setBusyProposalId(proposalId);
     try {
-      await supabase.from("proposals").update({ status: "accepted" }).eq("id", proposalId);
-      const others = (proposals ?? []).filter((p) => p.id !== proposalId && p.status === "pending");
-      await Promise.all(others.map((p) => supabase.from("proposals").update({ status: "rejected" }).eq("id", p.id)));
+      // Do not change any proposal here. The chosen proposal is accepted and
+      // the others rejected by the server only after the payment succeeds, so
+      // a cancelled checkout leaves every offer open.
       await startCheckout({
         kind: "project",
         project_id: id,

@@ -62,6 +62,7 @@ serve(async (req) => {
     let serviceId: string | null = body.service_id ?? null;
     let projectId: string | null = body.project_id ?? null;
     let packageType: Body["package_type"] | null = body.package_type ?? null;
+    let proposalId: string | null = null;
 
     if (body.kind === "service" || body.kind === "package") {
       if (!serviceId) throw new Error("service_id is required");
@@ -93,25 +94,34 @@ serve(async (req) => {
       if (!body.proposal_id) throw new Error("proposal_id is required for project payments");
       const { data: proj, error } = await admin
         .from("projects")
-        .select("id,buyer_id,title")
+        .select("id,buyer_id,title,status")
         .eq("id", projectId)
         .maybeSingle();
       if (error || !proj) throw new Error("Project not found");
       if (proj.buyer_id !== user.id) throw new Error("Only the project owner can pay");
+      if (body.kind === "project" && proj.status !== "open") {
+        throw new Error("This project is no longer open for hiring");
+      }
 
-      // The amount MUST come from an accepted proposal on this project — never
+      // The amount MUST come from the chosen proposal on this project — never
       // from the request body — otherwise a buyer could pay any amount.
+      // The proposal stays pending until the payment is confirmed: the
+      // stripe-webhook function then accepts it and rejects the others, so a
+      // cancelled checkout leaves every offer open. "accepted" is still
+      // allowed for proposals accepted before that change; milestones are
+      // only ever paid on the already accepted proposal.
       const { data: proposal, error: propErr } = await admin
         .from("proposals")
         .select("id,project_id,freelancer_id,price,status")
         .eq("id", body.proposal_id)
         .eq("project_id", projectId)
-        .eq("status", "accepted")
+        .in("status", body.kind === "project" ? ["pending", "accepted"] : ["accepted"])
         .maybeSingle();
-      if (propErr || !proposal) throw new Error("Accepted proposal not found for this project");
+      if (propErr || !proposal) throw new Error("Proposal not found or no longer available for this project");
+      proposalId = proposal.id;
 
       if (sellerId && sellerId !== proposal.freelancer_id) {
-        throw new Error("seller_id does not match the accepted proposal's freelancer");
+        throw new Error("seller_id does not match the proposal's freelancer");
       }
       sellerId = proposal.freelancer_id;
       amountUsd = Number(proposal.price);
@@ -218,6 +228,7 @@ serve(async (req) => {
         buyer_id: user.id,
         seller_id: sellerId,
         kind: body.kind,
+        ...(proposalId ? { proposal_id: proposalId } : {}),
       },
       success_url: `${origin}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/payment/cancelled?order_id=${order.id}`,

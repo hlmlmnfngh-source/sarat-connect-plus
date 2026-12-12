@@ -20,6 +20,56 @@ function planForPrice(priceId: string | undefined): SellerPlan {
 }
 
 /**
+ * Marks the paid proposal accepted, rejects the project's other pending
+ * proposals and moves the project to in_progress. Idempotent, so a redelivered
+ * webhook is harmless. Failures are logged, not thrown: the payment itself is
+ * already recorded and must not be retried because of this bookkeeping.
+ */
+// deno-lint-ignore no-explicit-any
+async function finalizeProjectHire(
+  admin: any,
+  projectId: string,
+  sellerId: string,
+  proposalId: string | null,
+) {
+  let query = admin
+    .from("proposals")
+    .select("id")
+    .eq("project_id", projectId)
+    .eq("freelancer_id", sellerId);
+  if (proposalId) query = query.eq("id", proposalId);
+  const { data: paid, error: findError } = await query
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (findError || !paid) {
+    console.error("Paid proposal not found for project", projectId, findError);
+    return;
+  }
+
+  const { error: acceptError } = await admin
+    .from("proposals")
+    .update({ status: "accepted" })
+    .eq("id", paid.id);
+  if (acceptError) console.error("Failed to accept paid proposal:", acceptError);
+
+  const { error: rejectError } = await admin
+    .from("proposals")
+    .update({ status: "rejected" })
+    .eq("project_id", projectId)
+    .neq("id", paid.id)
+    .in("status", ["pending", "accepted"]);
+  if (rejectError) console.error("Failed to reject other proposals:", rejectError);
+
+  const { error: projectError } = await admin
+    .from("projects")
+    .update({ status: "in_progress" })
+    .eq("id", projectId)
+    .eq("status", "open");
+  if (projectError) console.error("Failed to start project:", projectError);
+}
+
+/**
  * Re-reads the subscription from Stripe and upserts seller_subscriptions.
  * Reading the current state (instead of trusting the event payload) makes
  * out-of-order and replayed events harmless.
@@ -269,9 +319,24 @@ serve(async (req) => {
           const { data: order, error: orderError } =
             await admin
               .from("orders")
-              .select("seller_id")
+              .select("seller_id,project_id")
               .eq("id", orderId)
               .maybeSingle();
+
+          /*
+           * Project hire: only now that the payment is confirmed, accept the
+           * paid proposal, reject the other open ones and start the project.
+           * Doing this before payment left every other offer rejected when
+           * the buyer cancelled the checkout.
+           */
+          if (order?.project_id && order.seller_id) {
+            await finalizeProjectHire(
+              admin,
+              order.project_id,
+              order.seller_id,
+              session.metadata?.proposal_id ?? null,
+            );
+          }
 
           if (orderError) {
             console.error(
