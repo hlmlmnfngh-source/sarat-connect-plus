@@ -294,7 +294,7 @@ END $$;
 DO $$
 BEGIN
   IF to_regclass('public.support_tickets') IS NULL THEN
-    RAISE NOTICE '[SKIP] support tickets: migration 20261213090000 not applied yet';
+    RAISE NOTICE '[SKIP] support tickets: migration 20261213080310 not applied yet';
     RETURN;
   END IF;
   IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.support_tickets'::regclass)
