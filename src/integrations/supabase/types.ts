@@ -834,6 +834,89 @@ export type Database = {
         }
         Relationships: []
       }
+      support_messages: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          is_staff: boolean
+          ticket_id: string
+        }
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          is_staff?: boolean
+          ticket_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          is_staff?: boolean
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_messages_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_messages_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_tickets: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          last_reply_at: string
+          status: Database["public"]["Enums"]["support_ticket_status"]
+          subject: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          id?: string
+          last_reply_at?: string
+          status?: Database["public"]["Enums"]["support_ticket_status"]
+          subject: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          last_reply_at?: string
+          status?: Database["public"]["Enums"]["support_ticket_status"]
+          subject?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_tickets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       transactions: {
         Row: {
           amount: number
@@ -1037,6 +1120,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_staff: {
+        Args: { _user_id: string }
+        Returns: boolean
+      }
       record_refund_accounting: {
         Args: {
           p_currency?: string
@@ -1095,6 +1182,7 @@ export type Database = {
       proposal_status: "pending" | "accepted" | "rejected" | "withdrawn"
       seller_level: "new" | "active" | "pro" | "elite"
       service_status: "draft" | "active" | "paused" | "rejected"
+      support_ticket_status: "open" | "answered" | "closed"
       transaction_status: "pending" | "completed" | "failed"
       transaction_type: "earning" | "withdrawal" | "purchase" | "refund"
       withdrawal_status: "pending" | "approved" | "paid" | "rejected"
@@ -1249,6 +1337,7 @@ export const Constants = {
       proposal_status: ["pending", "accepted", "rejected", "withdrawn"],
       seller_level: ["new", "active", "pro", "elite"],
       service_status: ["draft", "active", "paused", "rejected"],
+      support_ticket_status: ["open", "answered", "closed"],
       transaction_status: ["pending", "completed", "failed"],
       transaction_type: ["earning", "withdrawal", "purchase", "refund"],
       withdrawal_status: ["pending", "approved", "paid", "rejected"],

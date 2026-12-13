@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { User as UserIcon, Mail, Lock, Bell, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { toArabicError } from "@/lib/errors";
 import { useAuth } from "@/hooks/use-auth";
 import {
   useIdDocumentUpload,
@@ -94,7 +95,7 @@ function SettingsPage() {
       .update({ full_name: fullName, username, bio, avatar_url: avatarUrl || null })
       .eq("id", user.id);
     setBusy(false);
-    if (error) toast.error(error.message);
+    if (error) toast.error(toArabicError(error));
     else toast.success("تم حفظ الملف الشخصي");
   };
 
@@ -102,7 +103,7 @@ function SettingsPage() {
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ email });
     setBusy(false);
-    if (error) toast.error(error.message);
+    if (error) toast.error(toArabicError(error));
     else toast.success("تم إرسال رسالة تأكيد إلى بريدك الجديد");
   };
 
@@ -111,7 +112,7 @@ function SettingsPage() {
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password });
     setBusy(false);
-    if (error) toast.error(error.message);
+    if (error) toast.error(toArabicError(error));
     else {
       setPassword("");
       toast.success("تم تغيير كلمة المرور");

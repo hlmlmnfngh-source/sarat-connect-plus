@@ -26,6 +26,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VerificationRouteImport } from './routes/verification'
 import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as AdminSupportRouteImport } from './routes/admin.support'
 import { Route as AdminVerificationRouteImport } from './routes/admin.verification'
 import { Route as AuthIndexRouteImport } from './routes/auth.index'
 import { Route as AuthForgotPasswordRouteImport } from './routes/auth.forgot-password'
@@ -43,6 +44,8 @@ import { Route as ProjectsNewRouteImport } from './routes/projects.new'
 import { Route as SellerOnboardingRouteImport } from './routes/seller.onboarding'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesCreateRouteImport } from './routes/services.create'
+import { Route as SupportIndexRouteImport } from './routes/support.index'
+import { Route as SupportIdRouteImport } from './routes/support.$id'
 import { Route as ServicesIdIndexRouteImport } from './routes/services.$id.index'
 import { Route as ServicesIdEditRouteImport } from './routes/services.$id.edit'
 
@@ -131,6 +134,11 @@ const WalletRoute = WalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminSupportRoute = AdminSupportRouteImport.update({
+  id: '/admin/support',
+  path: '/admin/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminVerificationRoute = AdminVerificationRouteImport.update({
   id: '/admin/verification',
   path: '/admin/verification',
@@ -216,6 +224,16 @@ const ServicesCreateRoute = ServicesCreateRouteImport.update({
   path: '/services/create',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SupportIndexRoute = SupportIndexRouteImport.update({
+  id: '/support/',
+  path: '/support/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportIdRoute = SupportIdRouteImport.update({
+  id: '/support/$id',
+  path: '/support/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ServicesIdIndexRoute = ServicesIdIndexRouteImport.update({
   id: '/services/$id/',
   path: '/services/$id/',
@@ -245,6 +263,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/verification': typeof VerificationRoute
   '/wallet': typeof WalletRoute
+  '/admin/support': typeof AdminSupportRoute
   '/admin/verification': typeof AdminVerificationRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
@@ -259,9 +278,11 @@ export interface FileRoutesByFullPath {
   '/projects/new': typeof ProjectsNewRoute
   '/seller/onboarding': typeof SellerOnboardingRoute
   '/services/create': typeof ServicesCreateRoute
+  '/support/$id': typeof SupportIdRoute
   '/auth/': typeof AuthIndexRoute
   '/projects/': typeof ProjectsIndexRoute
   '/services/': typeof ServicesIndexRoute
+  '/support/': typeof SupportIndexRoute
   '/services/$id/edit': typeof ServicesIdEditRoute
   '/services/$id/': typeof ServicesIdIndexRoute
 }
@@ -283,6 +304,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/verification': typeof VerificationRoute
   '/wallet': typeof WalletRoute
+  '/admin/support': typeof AdminSupportRoute
   '/admin/verification': typeof AdminVerificationRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
@@ -297,9 +319,11 @@ export interface FileRoutesByTo {
   '/projects/new': typeof ProjectsNewRoute
   '/seller/onboarding': typeof SellerOnboardingRoute
   '/services/create': typeof ServicesCreateRoute
+  '/support/$id': typeof SupportIdRoute
   '/auth': typeof AuthIndexRoute
   '/projects': typeof ProjectsIndexRoute
   '/services': typeof ServicesIndexRoute
+  '/support': typeof SupportIndexRoute
   '/services/$id/edit': typeof ServicesIdEditRoute
   '/services/$id': typeof ServicesIdIndexRoute
 }
@@ -322,6 +346,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/verification': typeof VerificationRoute
   '/wallet': typeof WalletRoute
+  '/admin/support': typeof AdminSupportRoute
   '/admin/verification': typeof AdminVerificationRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
@@ -336,9 +361,11 @@ export interface FileRoutesById {
   '/projects/new': typeof ProjectsNewRoute
   '/seller/onboarding': typeof SellerOnboardingRoute
   '/services/create': typeof ServicesCreateRoute
+  '/support/$id': typeof SupportIdRoute
   '/auth/': typeof AuthIndexRoute
   '/projects/': typeof ProjectsIndexRoute
   '/services/': typeof ServicesIndexRoute
+  '/support/': typeof SupportIndexRoute
   '/services/$id/edit': typeof ServicesIdEditRoute
   '/services/$id/': typeof ServicesIdIndexRoute
 }
@@ -362,6 +389,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/verification'
     | '/wallet'
+    | '/admin/support'
     | '/admin/verification'
     | '/auth/forgot-password'
     | '/auth/reset-password'
@@ -376,9 +404,11 @@ export interface FileRouteTypes {
     | '/projects/new'
     | '/seller/onboarding'
     | '/services/create'
+    | '/support/$id'
     | '/auth/'
     | '/projects/'
     | '/services/'
+    | '/support/'
     | '/services/$id/edit'
     | '/services/$id/'
   fileRoutesByTo: FileRoutesByTo
@@ -400,6 +430,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/verification'
     | '/wallet'
+    | '/admin/support'
     | '/admin/verification'
     | '/auth/forgot-password'
     | '/auth/reset-password'
@@ -414,9 +445,11 @@ export interface FileRouteTypes {
     | '/projects/new'
     | '/seller/onboarding'
     | '/services/create'
+    | '/support/$id'
     | '/auth'
     | '/projects'
     | '/services'
+    | '/support'
     | '/services/$id/edit'
     | '/services/$id'
   id:
@@ -438,6 +471,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/verification'
     | '/wallet'
+    | '/admin/support'
     | '/admin/verification'
     | '/auth/forgot-password'
     | '/auth/reset-password'
@@ -452,9 +486,11 @@ export interface FileRouteTypes {
     | '/projects/new'
     | '/seller/onboarding'
     | '/services/create'
+    | '/support/$id'
     | '/auth/'
     | '/projects/'
     | '/services/'
+    | '/support/'
     | '/services/$id/edit'
     | '/services/$id/'
   fileRoutesById: FileRoutesById
@@ -477,6 +513,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   VerificationRoute: typeof VerificationRoute
   WalletRoute: typeof WalletRoute
+  AdminSupportRoute: typeof AdminSupportRoute
   AdminVerificationRoute: typeof AdminVerificationRoute
   AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
@@ -491,9 +528,11 @@ export interface RootRouteChildren {
   ProjectsNewRoute: typeof ProjectsNewRoute
   SellerOnboardingRoute: typeof SellerOnboardingRoute
   ServicesCreateRoute: typeof ServicesCreateRoute
+  SupportIdRoute: typeof SupportIdRoute
   AuthIndexRoute: typeof AuthIndexRoute
   ProjectsIndexRoute: typeof ProjectsIndexRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
+  SupportIndexRoute: typeof SupportIndexRoute
   ServicesIdEditRoute: typeof ServicesIdEditRoute
   ServicesIdIndexRoute: typeof ServicesIdIndexRoute
 }
@@ -619,6 +658,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WalletRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/support': {
+      id: '/admin/support'
+      path: '/admin/support'
+      fullPath: '/admin/support'
+      preLoaderRoute: typeof AdminSupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/verification': {
       id: '/admin/verification'
       path: '/admin/verification'
@@ -738,6 +784,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesCreateRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/support/': {
+      id: '/support/'
+      path: '/support'
+      fullPath: '/support/'
+      preLoaderRoute: typeof SupportIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support/$id': {
+      id: '/support/$id'
+      path: '/support/$id'
+      fullPath: '/support/$id'
+      preLoaderRoute: typeof SupportIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/services/$id/': {
       id: '/services/$id/'
       path: '/services/$id'
@@ -773,6 +833,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   VerificationRoute: VerificationRoute,
   WalletRoute: WalletRoute,
+  AdminSupportRoute: AdminSupportRoute,
   AdminVerificationRoute: AdminVerificationRoute,
   AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
@@ -787,9 +848,11 @@ const rootRouteChildren: RootRouteChildren = {
   ProjectsNewRoute: ProjectsNewRoute,
   SellerOnboardingRoute: SellerOnboardingRoute,
   ServicesCreateRoute: ServicesCreateRoute,
+  SupportIdRoute: SupportIdRoute,
   AuthIndexRoute: AuthIndexRoute,
   ProjectsIndexRoute: ProjectsIndexRoute,
   ServicesIndexRoute: ServicesIndexRoute,
+  SupportIndexRoute: SupportIndexRoute,
   ServicesIdEditRoute: ServicesIdEditRoute,
   ServicesIdIndexRoute: ServicesIdIndexRoute,
 }

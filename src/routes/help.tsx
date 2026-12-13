@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, LifeBuoy } from "lucide-react";
 import { PageShell, PageHero } from "@/components/site/PageShell";
 
 export const Route = createFileRoute("/help")({
@@ -34,6 +34,13 @@ function HelpPage() {
             </div>
           ))}
         </div>
+        <Link
+          to="/support"
+          className="mt-8 flex items-center justify-center gap-2 rounded-xl border border-accent/40 bg-accent/5 p-5 text-center font-bold text-primary transition hover:border-accent"
+        >
+          <LifeBuoy className="h-5 w-5 text-accent" />
+          لم تجد إجابتك؟ افتح تذكرة دعم فني
+        </Link>
       </section>
     </PageShell>
   );

@@ -26,6 +26,7 @@ export function Footer() {
       title: "الدعم",
       links: [
         { label: "مركز المساعدة", to: "/help" },
+        { label: "الدعم الفني", to: "/support" },
         { label: "تواصل معنا", to: "/contact" },
         { label: "البحث", to: "/search" },
         { label: "الشروط والأحكام", to: "/terms" },

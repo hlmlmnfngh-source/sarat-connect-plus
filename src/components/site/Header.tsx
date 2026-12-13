@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Search, Menu, Briefcase, Sparkles, MessageCircle, LogOut, Plus, Bell, Settings, User as UserIcon, Wallet } from "lucide-react";
+import { Search, Menu, Briefcase, Sparkles, MessageCircle, LogOut, Plus, Bell, Settings, User as UserIcon, Wallet, LifeBuoy } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -115,10 +115,18 @@ export function Header({ mode, onModeChange }: HeaderProps) {
               <Link to="/messages" className="hidden h-9 w-9 items-center justify-center rounded-full text-foreground/70 hover:bg-muted sm:inline-flex">
                 <MessageCircle className="h-5 w-5" />
               </Link>
+              <Link to="/support" className="hidden h-9 w-9 items-center justify-center rounded-full text-foreground/70 hover:bg-muted sm:inline-flex" aria-label="الدعم الفني" title="الدعم الفني">
+                <LifeBuoy className="h-5 w-5" />
+              </Link>
               {isStaff && (
-                <Link to="/admin/verification" className="hidden rounded-md px-2 py-2 text-xs font-bold text-accent sm:inline-flex">
-                  مراجعة الهوية
-                </Link>
+                <>
+                  <Link to="/admin/verification" className="hidden rounded-md px-2 py-2 text-xs font-bold text-accent sm:inline-flex">
+                    مراجعة الهوية
+                  </Link>
+                  <Link to="/admin/support" className="hidden rounded-md px-2 py-2 text-xs font-bold text-accent sm:inline-flex">
+                    تذاكر الدعم
+                  </Link>
+                </>
               )}
               <Link to="/settings" className="hidden h-9 w-9 items-center justify-center rounded-full text-foreground/70 hover:bg-muted sm:inline-flex" aria-label="الإعدادات">
                 <Settings className="h-5 w-5" />
@@ -164,7 +172,11 @@ export function Header({ mode, onModeChange }: HeaderProps) {
                   <UserIcon className="ml-1 inline h-4 w-4" /> ملفي الشخصي
                 </Link>
                 <Link to="/settings" className="rounded-md px-3 py-2 text-foreground/80 hover:text-foreground">الإعدادات</Link>
+                <Link to="/support" className="rounded-md px-3 py-2 text-foreground/80 hover:text-foreground">
+                  <LifeBuoy className="ml-1 inline h-4 w-4" /> الدعم الفني
+                </Link>
                 {isStaff && <Link to="/admin/verification" className="rounded-md px-3 py-2 font-bold text-accent">مراجعة الهوية</Link>}
+                {isStaff && <Link to="/admin/support" className="rounded-md px-3 py-2 font-bold text-accent">تذاكر الدعم</Link>}
               </>
             )}
             {!user && (

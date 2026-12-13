@@ -42,7 +42,7 @@ function VerificationPage() {
         </p>
         <div className="mt-6 flex items-center justify-between rounded-xl border border-border bg-muted/50 p-4">
           <div><div className="font-bold">حالة الهوية</div><div className="text-xs text-muted-foreground">المراجعة البشرية قد تستغرق وقتًا قبل اعتماد الحساب.</div></div>
-          <VerificationStatusBadge status={status} />
+          <VerificationStatusBadge status={status} hasDocument={!!id.docPath} />
         </div>
         <div className="mt-6 space-y-6">
           <EmailVerificationField v={email} email={user.email} />

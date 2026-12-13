@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Mail, MessageCircle, MapPin } from "lucide-react";
+import { LifeBuoy, HelpCircle } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { PageShell, PageHero } from "@/components/site/PageShell";
@@ -52,12 +52,12 @@ function ContactPage() {
       <PageHero title="تواصل معنا" subtitle="نحن هنا للإجابة على أسئلتك" />
       <section className="container mx-auto grid max-w-5xl gap-8 px-4 py-14 md:grid-cols-2 lg:px-6">
         <div className="space-y-6">
+          {/* Only real channels: the ticket system and the FAQ. */}
           {[
-            { I: Mail, t: "البريد الإلكتروني", v: "support@sarat.app" },
-            { I: MessageCircle, t: "الدعم المباشر", v: "متاح 24/7 عبر المحادثة" },
-            { I: MapPin, t: "المقر", v: "دبي، الإمارات العربية المتحدة" },
+            { I: LifeBuoy, t: "الدعم الفني", v: "لديك حساب؟ افتح تذكرة وتابع الرد عليها من حسابك.", to: "/support" as const },
+            { I: HelpCircle, t: "مركز المساعدة", v: "إجابات لأكثر الأسئلة شيوعاً.", to: "/help" as const },
           ].map((c) => (
-            <div key={c.t} className="flex items-start gap-4 rounded-xl border border-border bg-card p-5">
+            <Link key={c.t} to={c.to} className="flex items-start gap-4 rounded-xl border border-border bg-card p-5 transition hover:border-accent">
               <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-gradient-accent text-accent-foreground">
                 <c.I className="h-5 w-5" />
               </div>
@@ -65,7 +65,7 @@ function ContactPage() {
                 <div className="font-bold text-primary">{c.t}</div>
                 <div className="text-sm text-muted-foreground">{c.v}</div>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
         <form onSubmit={submit} className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-soft">

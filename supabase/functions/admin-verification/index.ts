@@ -32,6 +32,9 @@ serve(async (req) => {
       const { data, error } = await admin.from("profiles")
         .select("id,username,full_name,avatar_url,email_verified,verification_status,identity_document_path,verification_notes,verification_submitted_at,verification_reviewed_at,is_verified,account_type,created_at")
         .eq("verification_status", "pending")
+        // verification_status defaults to "pending" for every new account;
+        // only accounts that actually uploaded a document need review.
+        .not("identity_document_path", "is", null)
         .order("verification_submitted_at", { ascending: true });
       if (error) throw error;
 

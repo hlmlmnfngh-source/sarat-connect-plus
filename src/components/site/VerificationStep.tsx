@@ -13,8 +13,10 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { toArabicError } from "@/lib/errors";
 
 const ACCEPTED = "image/png,image/jpeg,image/webp,application/pdf";
+const ACCEPTED_TYPES = ACCEPTED.split(",");
 const MAX_BYTES = 10 * 1024 * 1024;
 
 export function WhyAsk() {
@@ -40,10 +42,25 @@ export function WhyAsk() {
   );
 }
 
-export type VerificationStatus = "pending" | "approved" | "rejected";
+export type VerificationStatus = "none" | "pending" | "approved" | "rejected";
 
-export function VerificationStatusBadge({ status }: { status: string | null | undefined }) {
+/**
+ * Pass hasDocument so an account that never uploaded a document shows
+ * "not submitted" instead of "under review" (the column defaults to pending).
+ */
+export function VerificationStatusBadge({
+  status,
+  hasDocument = true,
+}: {
+  status: string | null | undefined;
+  hasDocument?: boolean;
+}) {
   const map: Record<string, { label: string; cls: string; Icon: typeof Clock }> = {
+    none: {
+      label: "لم تُرفع وثيقة بعد",
+      cls: "border-border bg-muted text-muted-foreground",
+      Icon: Upload,
+    },
     approved: {
       label: "تم توثيق هويتك",
       cls: "border-green-500/40 bg-green-500/10 text-green-600",
@@ -60,7 +77,8 @@ export function VerificationStatusBadge({ status }: { status: string | null | un
       Icon: Clock,
     },
   };
-  const s = map[status ?? "pending"] ?? map.pending;
+  const key = !hasDocument && status !== "approved" ? "none" : (status ?? "pending");
+  const s = map[key] ?? map.pending;
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${s.cls}`}>
       <s.Icon className="h-3.5 w-3.5" />
@@ -102,6 +120,11 @@ export function useIdDocumentUpload(userId: string | undefined, initialPath?: st
       toast.error("حجم الملف يجب ألا يتجاوز ١٠ ميجابايت");
       return;
     }
+    // Phones often produce HEIC photos, which the storage bucket rejects.
+    if (!ACCEPTED_TYPES.includes(file.type)) {
+      toast.error("صيغة الملف غير مدعومة. صوّر الوثيقة بصيغة JPG أو ارفع ملف PDF");
+      return;
+    }
     setUploading(true);
     const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
     const path = `${userId}/id-${Date.now()}.${ext}`;
@@ -111,7 +134,7 @@ export function useIdDocumentUpload(userId: string | undefined, initialPath?: st
     });
     if (error) {
       setUploading(false);
-      toast.error(error.message);
+      toast.error(toArabicError(error, "تعذّر رفع الوثيقة، حاول مرة أخرى"));
       return;
     }
     const { error: updErr } = await supabase
@@ -120,7 +143,7 @@ export function useIdDocumentUpload(userId: string | undefined, initialPath?: st
       .eq("id", userId);
     setUploading(false);
     if (updErr) {
-      toast.error(updErr.message);
+      toast.error(toArabicError(updErr, "تم رفع الملف لكن تعذّر حفظه بحسابك، حاول مرة أخرى"));
       return;
     }
     setDocPath(path);
@@ -220,7 +243,7 @@ export function useEmailVerification(userId: string | undefined, email: string |
     });
     setSending(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(toArabicError(error, "تعذّر إرسال رمز التحقق، حاول مرة أخرى"));
       return;
     }
     setSent(true);
@@ -241,7 +264,7 @@ export function useEmailVerification(userId: string | undefined, email: string |
     });
     if (error) {
       setVerifying(false);
-      toast.error(error.message);
+      toast.error(toArabicError(error, "تعذّر تأكيد الرمز، حاول مرة أخرى"));
       return;
     }
     if (userId) {

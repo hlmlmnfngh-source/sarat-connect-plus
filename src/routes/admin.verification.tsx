@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, XCircle, ExternalLink, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { functionErrorMessage } from "@/lib/errors";
 import { useAuth } from "@/hooks/use-auth";
 import { PageShell, PageHero } from "@/components/site/PageShell";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,7 @@ function AdminVerificationPage() {
     setBusy(id + status);
     const { error } = await supabase.functions.invoke("admin-verification", { body: { action: "review", user_id: id, status, notes: notes[id] ?? "" } });
     setBusy(null);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(await functionErrorMessage(error, "تعذّر حفظ قرار المراجعة")); return; }
     toast.success(status === "approved" ? "تم اعتماد الهوية" : "تم رفض الوثيقة");
     setItems((prev) => prev.filter((x) => x.id !== id));
   };

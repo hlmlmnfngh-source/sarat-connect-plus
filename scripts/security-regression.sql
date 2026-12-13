@@ -287,4 +287,32 @@ BEGIN
   RAISE NOTICE '[OK] launch fixes intact';
 END $$;
 
+-- --------------------------------------------------------------------------
+-- 8. Support tickets: RLS on, clients can't read others' tickets, staff flag
+--    and status come from triggers. Skipped until the migration runs.
+-- --------------------------------------------------------------------------
+DO $$
+BEGIN
+  IF to_regclass('public.support_tickets') IS NULL THEN
+    RAISE NOTICE '[SKIP] support tickets: migration 20261213090000 not applied yet';
+    RETURN;
+  END IF;
+  IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.support_tickets'::regclass)
+     OR NOT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.support_messages'::regclass) THEN
+    RAISE EXCEPTION 'RLS must be enabled on support tables';
+  END IF;
+  IF has_table_privilege('anon', 'public.support_tickets', 'SELECT')
+     OR has_table_privilege('anon', 'public.support_messages', 'SELECT')
+     OR has_table_privilege('authenticated', 'public.support_messages', 'UPDATE')
+     OR has_table_privilege('authenticated', 'public.support_messages', 'DELETE')
+     OR has_table_privilege('authenticated', 'public.support_tickets', 'DELETE') THEN
+    RAISE EXCEPTION 'support tables grant too much to clients';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'support_messages_set_author_trg')
+     OR NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'support_tickets_guard_update_trg') THEN
+    RAISE EXCEPTION 'support guard triggers missing';
+  END IF;
+  RAISE NOTICE '[OK] support tickets locked down';
+END $$;
+
 \echo 'SECURITY REGRESSION SUITE: OK'
