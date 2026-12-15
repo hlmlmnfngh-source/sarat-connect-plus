@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Star, Clock, RefreshCw, CheckCircle2, ArrowLeft, Heart } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { startCheckout } from "@/lib/checkout";
+import { useSellerPaymentReady } from "@/lib/payments";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/services/$id/")({
@@ -54,7 +55,7 @@ function ServiceDetail() {
       const { data, error } = await supabase
         .from("services")
         .select(
-          "*, categories(name_ar, slug), profiles!services_seller_id_fkey(id, full_name, avatar_url, username, stripe_charges_enabled)",
+          "*, categories(name_ar, slug), profiles!services_seller_id_fkey(id, full_name, avatar_url, username)",
         )
         .eq("id", id)
         .eq("status", "active")
@@ -97,6 +98,10 @@ function ServiceDetail() {
     },
   });
 
+  const sellerReadyQ = useSellerPaymentReady(
+    (svcQ.data as { seller_id?: string } | undefined)?.seller_id,
+  );
+
   if (svcQ.isLoading) {
     return <div className="min-h-screen bg-background"><Header mode={mode} onModeChange={setMode} /><div className="p-16 text-center text-muted-foreground">جارٍ التحميل...</div></div>;
   }
@@ -108,7 +113,7 @@ function ServiceDetail() {
   const cover = (s.gallery_images as string[] | null)?.[0];
   const seller = (s as any).profiles;
   const sellerName = seller?.full_name ?? "مستقل";
-  const sellerCanBePaid = Boolean(seller?.stripe_charges_enabled);
+  const sellerCanBePaid = Boolean(sellerReadyQ.data);
 
   const price = active ? Number(active.price) : Number(s.price);
   const total = price;

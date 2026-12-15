@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchSellerPaymentReady } from "@/lib/payments";
 import { useAuth } from "@/hooks/use-auth";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -39,8 +40,12 @@ export function ServiceForm({ serviceId }: Props) {
 
   useEffect(() => {
     if (!user) return;
-    supabase.from("profiles").select("email_verified,verification_status,stripe_onboarded,account_type").eq("id", user.id).maybeSingle()
-      .then(({ data }) => setSellerReady(Boolean(data && data.email_verified && data.verification_status === "approved" && data.stripe_onboarded)));
+    Promise.all([
+      supabase.from("profiles").select("email_verified,verification_status,account_type").eq("id", user.id).maybeSingle(),
+      fetchSellerPaymentReady(user.id).catch(() => false),
+    ]).then(([{ data }, paymentReady]) =>
+      setSellerReady(Boolean(data && data.email_verified && data.verification_status === "approved" && paymentReady)),
+    );
     supabase
       .from("categories")
       .select("id, name_ar")

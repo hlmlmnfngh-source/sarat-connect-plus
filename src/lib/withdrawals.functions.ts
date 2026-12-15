@@ -19,6 +19,20 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
       throw new Error(`Minimum withdrawal amount is $${MIN_WITHDRAWAL}.`);
     }
 
+    // With Lahza the platform pays withdrawals by bank transfer, so it needs
+    // the seller's payout details first.
+    const { data: provider } = await supabaseAdmin.rpc("current_payment_provider");
+    if (provider === "lahza") {
+      const { data: payout } = await supabaseAdmin
+        .from("seller_payout_details")
+        .select("user_id")
+        .eq("user_id", context.userId)
+        .maybeSingle();
+      if (!payout) {
+        throw new Error("أضف بيانات حسابك البنكي في المحفظة قبل طلب السحب.");
+      }
+    }
+
     const { data: rpcResult, error } = await supabaseAdmin.rpc("request_withdrawal_internal", {
       p_user_id: context.userId,
       p_amount: amount,

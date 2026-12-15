@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { lahzaReference, lahzaRequest, toMinorUnits } from "../_shared/lahza.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -34,8 +35,7 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const stripeKey = Deno.env.get("STRIPE_SECRET_KEY")!;
-    if (!stripeKey) throw new Error("Stripe is not configured");
+    const stripeKey = Deno.env.get("STRIPE_SECRET_KEY") ?? "";
 
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) throw new Error("Not authenticated");
@@ -48,6 +48,12 @@ serve(async (req) => {
     const user = userRes.user;
 
     const admin = createClient(supabaseUrl, serviceKey);
+
+    // Which provider takes new payments: payment_settings.provider.
+    const { data: providerData, error: providerErr } = await admin.rpc("current_payment_provider");
+    if (providerErr) throw new Error("Could not resolve the payment provider");
+    const provider: "stripe" | "lahza" = providerData === "lahza" ? "lahza" : "stripe";
+    if (provider === "stripe" && !stripeKey) throw new Error("Stripe is not configured");
 
     const body: Body = await req.json();
 
@@ -135,18 +141,29 @@ serve(async (req) => {
     if (!amountUsd || amountUsd <= 0) throw new Error("Invalid amount");
     if (sellerId === user.id) throw new Error("You cannot pay yourself");
 
+    const notReadyMessage =
+      "This seller hasn't finished setting up their payout account yet, so they can't accept payments. Please try again later or contact the seller.";
+
     // Stripe Connect: the seller must have an onboarded Express account that
     // can accept charges, otherwise the destination charge would fail.
+    // Lahza: the platform collects the payment and pays the seller later, so
+    // the seller only needs payout details on file.
     const { data: sellerProfile } = await admin
       .from("profiles")
       .select("stripe_account_id,stripe_charges_enabled")
       .eq("id", sellerId)
       .maybeSingle();
 
-    if (!sellerProfile?.stripe_account_id || !sellerProfile.stripe_charges_enabled) {
-      throw new Error(
-        "This seller hasn't finished setting up their payout account yet, so they can't accept payments. Please try again later or contact the seller.",
-      );
+    if (provider === "stripe") {
+      if (!sellerProfile?.stripe_account_id || !sellerProfile.stripe_charges_enabled) {
+        throw new Error(notReadyMessage);
+      }
+    } else {
+      const { data: ready, error: readyErr } = await admin.rpc("seller_payment_ready", {
+        p_seller_id: sellerId,
+      });
+      if (readyErr) throw new Error("Could not check the seller's payout details");
+      if (!ready) throw new Error(notReadyMessage);
     }
 
     const origin = req.headers.get("origin");
@@ -179,10 +196,68 @@ serve(async (req) => {
         commission_rate: commissionRate,
         status: "pending",
         requirements: body.requirements ?? null,
+        payment_provider: provider,
+        proposal_id: proposalId,
       })
       .select("id")
       .single();
     if (orderErr || !order) throw new Error(orderErr?.message ?? "Failed to create order");
+
+    const cancelPendingOrder = async () => {
+      const { error: cancelError } = await admin
+        .from("orders")
+        .update({ status: "cancelled" })
+        .eq("id", order.id)
+        .eq("status", "pending");
+      if (cancelError) {
+        console.error("Failed to cancel order after checkout creation failed:", cancelError);
+      }
+    };
+
+    if (provider === "lahza") {
+      // Lahza hosted checkout. The payment is confirmed server-side by the
+      // lahza-verify function when the buyer comes back to /payment/lahza;
+      // the amount is checked against the order there, never trusted here.
+      const reference = lahzaReference(order.id);
+      let lahza: { authorization_url?: string; reference?: string };
+      try {
+        lahza = await lahzaRequest("/transaction/initialize", {
+          method: "POST",
+          body: {
+            amount: String(toMinorUnits(amountUsd)),
+            currency: "USD",
+            email: user.email,
+            reference,
+            callback_url: `${origin}/payment/lahza?order_id=${order.id}`,
+            metadata: JSON.stringify({
+              order_id: order.id,
+              buyer_id: user.id,
+              seller_id: sellerId,
+              kind: body.kind,
+              ...(proposalId ? { proposal_id: proposalId } : {}),
+            }),
+          },
+        });
+        if (!lahza?.authorization_url) throw new Error("Lahza returned no checkout URL");
+      } catch (lahzaError) {
+        await cancelPendingOrder();
+        throw lahzaError;
+      }
+
+      const { error: refError } = await admin
+        .from("orders")
+        .update({ lahza_reference: lahza.reference ?? reference })
+        .eq("id", order.id);
+      if (refError) {
+        await cancelPendingOrder();
+        throw new Error("Could not save the payment reference");
+      }
+
+      return new Response(
+        JSON.stringify({ url: lahza.authorization_url, order_id: order.id }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
 
@@ -220,7 +295,7 @@ serve(async (req) => {
       // application fee (the order's commission) stays on the platform.
       payment_intent_data: {
         application_fee_amount: applicationFeeCents,
-        transfer_data: { destination: sellerProfile.stripe_account_id },
+        transfer_data: { destination: sellerProfile!.stripe_account_id },
         metadata: { order_id: order.id, seller_id: sellerId, buyer_id: user.id },
       },
       metadata: {
@@ -234,14 +309,7 @@ serve(async (req) => {
       cancel_url: `${origin}/payment/cancelled?order_id=${order.id}`,
       });
     } catch (stripeError) {
-      const { error: cancelError } = await admin
-        .from("orders")
-        .update({ status: "cancelled" })
-        .eq("id", order.id)
-        .eq("status", "pending");
-      if (cancelError) {
-        console.error("Failed to cancel order after checkout creation failed:", cancelError);
-      }
+      await cancelPendingOrder();
       throw stripeError;
     }
 

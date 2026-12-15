@@ -27,6 +27,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VerificationRouteImport } from './routes/verification'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as AdminVerificationRouteImport } from './routes/admin.verification'
+import { Route as AdminWithdrawalsRouteImport } from './routes/admin.withdrawals'
 import { Route as AuthIndexRouteImport } from './routes/auth.index'
 import { Route as AuthForgotPasswordRouteImport } from './routes/auth.forgot-password'
 import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-password'
@@ -35,6 +36,7 @@ import { Route as CategoriesCategoryRouteImport } from './routes/categories.$cat
 import { Route as DashboardBuyerRouteImport } from './routes/dashboard.buyer'
 import { Route as DashboardSellerRouteImport } from './routes/dashboard.seller'
 import { Route as PaymentCancelledRouteImport } from './routes/payment.cancelled'
+import { Route as PaymentLahzaRouteImport } from './routes/payment.lahza'
 import { Route as PaymentSuccessRouteImport } from './routes/payment.success'
 import { Route as ProfileUserIdRouteImport } from './routes/profile.$userId'
 import { Route as ProjectsIndexRouteImport } from './routes/projects.index'
@@ -136,6 +138,11 @@ const AdminVerificationRoute = AdminVerificationRouteImport.update({
   path: '/admin/verification',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminWithdrawalsRoute = AdminWithdrawalsRouteImport.update({
+  id: '/admin/withdrawals',
+  path: '/admin/withdrawals',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthIndexRoute = AuthIndexRouteImport.update({
   id: '/auth/',
   path: '/auth/',
@@ -174,6 +181,11 @@ const DashboardSellerRoute = DashboardSellerRouteImport.update({
 const PaymentCancelledRoute = PaymentCancelledRouteImport.update({
   id: '/payment/cancelled',
   path: '/payment/cancelled',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaymentLahzaRoute = PaymentLahzaRouteImport.update({
+  id: '/payment/lahza',
+  path: '/payment/lahza',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PaymentSuccessRoute = PaymentSuccessRouteImport.update({
@@ -246,6 +258,7 @@ export interface FileRoutesByFullPath {
   '/verification': typeof VerificationRoute
   '/wallet': typeof WalletRoute
   '/admin/verification': typeof AdminVerificationRoute
+  '/admin/withdrawals': typeof AdminWithdrawalsRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/verify-email': typeof AuthVerifyEmailRoute
@@ -253,6 +266,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/buyer': typeof DashboardBuyerRoute
   '/dashboard/seller': typeof DashboardSellerRoute
   '/payment/cancelled': typeof PaymentCancelledRoute
+  '/payment/lahza': typeof PaymentLahzaRoute
   '/payment/success': typeof PaymentSuccessRoute
   '/profile/$userId': typeof ProfileUserIdRoute
   '/projects/$id': typeof ProjectsIdRoute
@@ -284,6 +298,7 @@ export interface FileRoutesByTo {
   '/verification': typeof VerificationRoute
   '/wallet': typeof WalletRoute
   '/admin/verification': typeof AdminVerificationRoute
+  '/admin/withdrawals': typeof AdminWithdrawalsRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/verify-email': typeof AuthVerifyEmailRoute
@@ -291,6 +306,7 @@ export interface FileRoutesByTo {
   '/dashboard/buyer': typeof DashboardBuyerRoute
   '/dashboard/seller': typeof DashboardSellerRoute
   '/payment/cancelled': typeof PaymentCancelledRoute
+  '/payment/lahza': typeof PaymentLahzaRoute
   '/payment/success': typeof PaymentSuccessRoute
   '/profile/$userId': typeof ProfileUserIdRoute
   '/projects/$id': typeof ProjectsIdRoute
@@ -323,6 +339,7 @@ export interface FileRoutesById {
   '/verification': typeof VerificationRoute
   '/wallet': typeof WalletRoute
   '/admin/verification': typeof AdminVerificationRoute
+  '/admin/withdrawals': typeof AdminWithdrawalsRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/verify-email': typeof AuthVerifyEmailRoute
@@ -330,6 +347,7 @@ export interface FileRoutesById {
   '/dashboard/buyer': typeof DashboardBuyerRoute
   '/dashboard/seller': typeof DashboardSellerRoute
   '/payment/cancelled': typeof PaymentCancelledRoute
+  '/payment/lahza': typeof PaymentLahzaRoute
   '/payment/success': typeof PaymentSuccessRoute
   '/profile/$userId': typeof ProfileUserIdRoute
   '/projects/$id': typeof ProjectsIdRoute
@@ -363,6 +381,7 @@ export interface FileRouteTypes {
     | '/verification'
     | '/wallet'
     | '/admin/verification'
+    | '/admin/withdrawals'
     | '/auth/forgot-password'
     | '/auth/reset-password'
     | '/auth/verify-email'
@@ -370,6 +389,7 @@ export interface FileRouteTypes {
     | '/dashboard/buyer'
     | '/dashboard/seller'
     | '/payment/cancelled'
+    | '/payment/lahza'
     | '/payment/success'
     | '/profile/$userId'
     | '/projects/$id'
@@ -401,6 +421,7 @@ export interface FileRouteTypes {
     | '/verification'
     | '/wallet'
     | '/admin/verification'
+    | '/admin/withdrawals'
     | '/auth/forgot-password'
     | '/auth/reset-password'
     | '/auth/verify-email'
@@ -408,6 +429,7 @@ export interface FileRouteTypes {
     | '/dashboard/buyer'
     | '/dashboard/seller'
     | '/payment/cancelled'
+    | '/payment/lahza'
     | '/payment/success'
     | '/profile/$userId'
     | '/projects/$id'
@@ -439,6 +461,7 @@ export interface FileRouteTypes {
     | '/verification'
     | '/wallet'
     | '/admin/verification'
+    | '/admin/withdrawals'
     | '/auth/forgot-password'
     | '/auth/reset-password'
     | '/auth/verify-email'
@@ -446,6 +469,7 @@ export interface FileRouteTypes {
     | '/dashboard/buyer'
     | '/dashboard/seller'
     | '/payment/cancelled'
+    | '/payment/lahza'
     | '/payment/success'
     | '/profile/$userId'
     | '/projects/$id'
@@ -478,6 +502,7 @@ export interface RootRouteChildren {
   VerificationRoute: typeof VerificationRoute
   WalletRoute: typeof WalletRoute
   AdminVerificationRoute: typeof AdminVerificationRoute
+  AdminWithdrawalsRoute: typeof AdminWithdrawalsRoute
   AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
   AuthVerifyEmailRoute: typeof AuthVerifyEmailRoute
@@ -485,6 +510,7 @@ export interface RootRouteChildren {
   DashboardBuyerRoute: typeof DashboardBuyerRoute
   DashboardSellerRoute: typeof DashboardSellerRoute
   PaymentCancelledRoute: typeof PaymentCancelledRoute
+  PaymentLahzaRoute: typeof PaymentLahzaRoute
   PaymentSuccessRoute: typeof PaymentSuccessRoute
   ProfileUserIdRoute: typeof ProfileUserIdRoute
   ProjectsIdRoute: typeof ProjectsIdRoute
@@ -626,6 +652,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminVerificationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/withdrawals': {
+      id: '/admin/withdrawals'
+      path: '/admin/withdrawals'
+      fullPath: '/admin/withdrawals'
+      preLoaderRoute: typeof AdminWithdrawalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/': {
       id: '/auth/'
       path: '/auth'
@@ -680,6 +713,13 @@ declare module '@tanstack/react-router' {
       path: '/payment/cancelled'
       fullPath: '/payment/cancelled'
       preLoaderRoute: typeof PaymentCancelledRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/payment/lahza': {
+      id: '/payment/lahza'
+      path: '/payment/lahza'
+      fullPath: '/payment/lahza'
+      preLoaderRoute: typeof PaymentLahzaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/payment/success': {
@@ -774,6 +814,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerificationRoute: VerificationRoute,
   WalletRoute: WalletRoute,
   AdminVerificationRoute: AdminVerificationRoute,
+  AdminWithdrawalsRoute: AdminWithdrawalsRoute,
   AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
   AuthVerifyEmailRoute: AuthVerifyEmailRoute,
@@ -781,6 +822,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardBuyerRoute: DashboardBuyerRoute,
   DashboardSellerRoute: DashboardSellerRoute,
   PaymentCancelledRoute: PaymentCancelledRoute,
+  PaymentLahzaRoute: PaymentLahzaRoute,
   PaymentSuccessRoute: PaymentSuccessRoute,
   ProfileUserIdRoute: ProfileUserIdRoute,
   ProjectsIdRoute: ProjectsIdRoute,

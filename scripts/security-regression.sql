@@ -306,4 +306,32 @@ BEGIN
   RAISE NOTICE '[OK] proposal guard intact';
 END $$;
 
+-- --------------------------------------------------------------------------
+-- 9. Lahza payments: payout details are private to the seller, the provider
+--    switch and order payment fields are server-only. Skipped until the
+--    migration runs.
+-- --------------------------------------------------------------------------
+DO $$
+BEGIN
+  IF to_regclass('public.seller_payout_details') IS NULL THEN
+    RAISE NOTICE '[SKIP] lahza payments: migration 20261215100000 not applied yet';
+    RETURN;
+  END IF;
+  IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.seller_payout_details'::regclass)
+     OR NOT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.payment_settings'::regclass) THEN
+    RAISE EXCEPTION 'RLS must be enabled on payment tables';
+  END IF;
+  IF has_table_privilege('anon', 'public.seller_payout_details', 'SELECT')
+     OR has_table_privilege('authenticated', 'public.seller_payout_details', 'TRUNCATE')
+     OR has_table_privilege('anon', 'public.payment_settings', 'UPDATE')
+     OR has_table_privilege('authenticated', 'public.payment_settings', 'UPDATE')
+     OR has_table_privilege('authenticated', 'public.payment_settings', 'INSERT') THEN
+    RAISE EXCEPTION 'payment tables grant too much to clients';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'orders_guard_payment_fields_trg') THEN
+    RAISE EXCEPTION 'orders payment fields guard missing';
+  END IF;
+  RAISE NOTICE '[OK] lahza payments locked down';
+END $$;
+
 \echo 'SECURITY REGRESSION SUITE: OK'

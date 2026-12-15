@@ -4,6 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { requestWithdrawal } from "@/lib/withdrawals.functions";
+import { usePaymentProvider } from "@/lib/payments";
+import { PayoutDetailsCard } from "@/components/site/PayoutDetailsCard";
 import {
   getPayoutStatus,
   startConnectOnboarding,
@@ -166,6 +168,7 @@ function WalletPage() {
   const { user, loading: authLoading } = useAuth();
   const { connect } = Route.useSearch();
 
+  const { data: provider } = usePaymentProvider();
   const submitWithdrawalFn = useServerFn(requestWithdrawal);
   const fetchPayoutStatus = useServerFn(getPayoutStatus);
   const syncPayoutStatusFn = useServerFn(syncPayoutStatus);
@@ -455,6 +458,9 @@ function WalletPage() {
         />
       </div>
 
+      {provider === "lahza" && user ? (
+        <PayoutDetailsCard userId={user.id} />
+      ) : (
       <section className="mt-6 rounded-xl border border-border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -523,6 +529,7 @@ function WalletPage() {
           )}
         </div>
       </section>
+      )}
 
       <section className="mt-6 rounded-xl border border-border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-4">

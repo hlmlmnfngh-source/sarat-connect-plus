@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { PageShell, PageHero } from "@/components/site/PageShell";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
+import { usePaymentProvider } from "@/lib/payments";
 import { PLANS, formatPercent, openBillingPortal, startPlanCheckout, useSellerPlan, type SellerPlan } from "@/lib/seller-plan";
 
 export const Route = createFileRoute("/pricing")({
@@ -42,6 +43,11 @@ function PricingPage() {
   const { user } = useAuth();
   const search = Route.useSearch();
   const planQ = useSellerPlan(user?.id);
+  // Plan subscriptions are billed through Stripe only. With Lahza as the
+  // payment provider, new paid plans are paused until recurring billing is
+  // wired to Lahza.
+  const { data: provider } = usePaymentProvider();
+  const plansPaused = provider === "lahza";
   const [busy, setBusy] = useState<SellerPlan | "portal" | null>(null);
   const current = planQ.data?.plan ?? "free";
   const hasPaidPlan = current !== "free";
@@ -75,6 +81,9 @@ function PricingPage() {
           {busy === "portal" ? "جارٍ الفتح…" : "إدارة الاشتراك"}
         </Button>
       );
+    }
+    if (plansPaused) {
+      return <Button variant="outline" size="lg" className="w-full" disabled>قريباً</Button>;
     }
     return (
       <Button variant={variant} size="lg" className="w-full" disabled={busy !== null || planQ.isPending} onClick={() => run(id, () => startPlanCheckout(id))}>

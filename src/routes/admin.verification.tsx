@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { CheckCircle2, XCircle, ExternalLink, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -48,6 +48,7 @@ function AdminVerificationPage() {
     <PageShell>
       <PageHero title="مراجعة توثيق الهوية" subtitle="راجع الوثائق المرفوعة واتخذ قرار الاعتماد أو الرفض مع سبب واضح." />
       <section className="container mx-auto max-w-5xl space-y-5 px-4 py-10 lg:px-6">
+        <div className="flex justify-end"><Link to="/admin/withdrawals" className="text-sm font-bold text-accent">طلبات السحب</Link></div>
         {items.length === 0 ? (
           <div className="rounded-2xl border border-border bg-card p-10 text-center text-muted-foreground"><ShieldCheck className="mx-auto mb-3 h-8 w-8" />لا توجد طلبات توثيق معلقة.</div>
         ) : items.map((item) => (

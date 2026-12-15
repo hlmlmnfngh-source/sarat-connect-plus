@@ -302,10 +302,13 @@ export type Database = {
           deadline: string | null
           delivered_at: string | null
           id: string
+          lahza_reference: string | null
           package_type: Database["public"]["Enums"]["package_type"] | null
           paid_at: string | null
+          payment_provider: string
           price: number
           project_id: string | null
+          proposal_id: string | null
           refunded_at: string | null
           requirements: string | null
           seller_id: string
@@ -324,10 +327,13 @@ export type Database = {
           deadline?: string | null
           delivered_at?: string | null
           id?: string
+          lahza_reference?: string | null
           package_type?: Database["public"]["Enums"]["package_type"] | null
           paid_at?: string | null
+          payment_provider?: string
           price: number
           project_id?: string | null
+          proposal_id?: string | null
           refunded_at?: string | null
           requirements?: string | null
           seller_id: string
@@ -346,10 +352,13 @@ export type Database = {
           deadline?: string | null
           delivered_at?: string | null
           id?: string
+          lahza_reference?: string | null
           package_type?: Database["public"]["Enums"]["package_type"] | null
           paid_at?: string | null
+          payment_provider?: string
           price?: number
           project_id?: string | null
+          proposal_id?: string | null
           refunded_at?: string | null
           requirements?: string | null
           seller_id?: string
@@ -369,6 +378,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "orders_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "proposals"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "orders_service_id_fkey"
             columns: ["service_id"]
             isOneToOne: false
@@ -376,6 +392,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      payment_settings: {
+        Row: {
+          id: boolean
+          provider: string
+          updated_at: string
+        }
+        Insert: {
+          id?: boolean
+          provider?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          provider?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -636,6 +670,47 @@ export type Database = {
             columns: ["order_id"]
             isOneToOne: false
             referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seller_payout_details: {
+        Row: {
+          account_holder: string
+          account_number: string
+          bank_name: string
+          created_at: string
+          notes: string | null
+          phone: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_holder: string
+          account_number: string
+          bank_name: string
+          created_at?: string
+          notes?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_holder?: string
+          account_number?: string
+          bank_name?: string
+          created_at?: string
+          notes?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seller_payout_details_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -1023,6 +1098,7 @@ export type Database = {
         Args: { p_order_id: string }
         Returns: Json
       }
+      current_payment_provider: { Args: never; Returns: string }
       get_my_financials: {
         Args: never
         Returns: {
@@ -1071,6 +1147,7 @@ export type Database = {
         Args: { p_reason?: string; p_withdrawal_id: string }
         Returns: Json
       }
+      seller_payment_ready: { Args: { p_seller_id: string }; Returns: boolean }
     }
     Enums: {
       account_type: "buyer" | "seller" | "both"

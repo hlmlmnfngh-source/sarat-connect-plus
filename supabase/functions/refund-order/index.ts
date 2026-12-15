@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { lahzaRequest, toMinorUnits } from "../_shared/lahza.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -16,7 +17,7 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const stripeKey = Deno.env.get("STRIPE_SECRET_KEY")!;
+    const stripeKey = Deno.env.get("STRIPE_SECRET_KEY") ?? "";
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) throw new Error("Not authenticated");
 
@@ -33,7 +34,7 @@ serve(async (req) => {
     const admin = createClient(supabaseUrl, serviceKey);
     const { data: order, error } = await admin
       .from("orders")
-      .select("id,buyer_id,seller_id,stripe_payment_intent_id,status,price")
+      .select("id,buyer_id,seller_id,stripe_payment_intent_id,status,price,payment_provider,lahza_reference")
       .eq("id", order_id)
       .maybeSingle();
     if (error || !order) throw new Error("Order not found");
@@ -41,10 +42,49 @@ serve(async (req) => {
     if (order.buyer_id !== user.id) {
       throw new Error("Only the buyer can request a refund for this order");
     }
-    if (!order.stripe_payment_intent_id) throw new Error("Order was not paid via Stripe");
     if (!REFUNDABLE_STATUSES.has(order.status)) {
       throw new Error(`Orders with status "${order.status}" can no longer be refunded through this flow`);
     }
+    if (!order.stripe_payment_intent_id) throw new Error("Order has not been paid yet");
+
+    if (order.payment_provider === "lahza") {
+      // The platform collected the whole payment, so Lahza refunds it in
+      // full from the platform's balance. Lahza queues refunds and documents
+      // no webhook for them, so the wallet is reversed as soon as Lahza
+      // accepts the request.
+      const reference = order.lahza_reference ?? order.stripe_payment_intent_id;
+      const refund = await lahzaRequest<{ id?: number | string; status?: string }>("/refund", {
+        method: "POST",
+        body: {
+          transaction: reference,
+          amount: String(toMinorUnits(Number(order.price))),
+          currency: "USD",
+          customer_note: "Refund requested by the buyer on Sarat",
+        },
+      });
+      const refundId = `lahza_refund:${refund?.id ?? reference}`;
+
+      const { data: accounting, error: accountingError } =
+        await admin.rpc("record_refund_accounting", {
+          p_order_id: order.id,
+          p_refund_id: refundId,
+          p_payment_intent_id: order.stripe_payment_intent_id,
+          p_refund_amount: Number(order.price),
+          p_currency: "usd",
+        });
+      if (accountingError || !accounting?.success) {
+        console.error("Lahza refund accounting failed:", accountingError);
+        throw new Error(
+          "Refund was accepted by Lahza but wallet accounting failed. Manual reconciliation is required.",
+        );
+      }
+
+      return new Response(JSON.stringify({ ok: true, refund_id: refundId, accounting }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (!stripeKey) throw new Error("Stripe is not configured");
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
     // Orders are destination charges: the seller's share was transferred to

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, Circle, Briefcase, ShieldCheck, WalletCards, UserRound } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { usePaymentProvider, useSellerPaymentReady } from "@/lib/payments";
 import { PageShell, PageHero } from "@/components/site/PageShell";
 import { Button } from "@/components/ui/button";
 
@@ -13,6 +14,8 @@ export const Route = createFileRoute("/seller/onboarding")({
 
 function SellerOnboardingPage() {
   const { user, loading } = useAuth();
+  const { data: provider } = usePaymentProvider();
+  const paymentReadyQ = useSellerPaymentReady(user?.id);
   const navigate = useNavigate();
   const [profile, setProfile] = useState<any>(null);
   const [bio, setBio] = useState("");
@@ -22,7 +25,7 @@ function SellerOnboardingPage() {
 
   const load = async () => {
     if (!user) return;
-    const { data } = await supabase.from("profiles").select("full_name,username,bio,skills,years_experience,account_type,email_verified,verification_status,stripe_onboarded").eq("id", user.id).maybeSingle();
+    const { data } = await supabase.from("profiles").select("full_name,username,bio,skills,years_experience,account_type,email_verified,verification_status").eq("id", user.id).maybeSingle();
     if (data) { setProfile(data); setBio(data.bio ?? ""); setSkillsText((data.skills ?? []).join(", ")); setYears(data.years_experience?.toString() ?? ""); }
   };
 
@@ -34,7 +37,10 @@ function SellerOnboardingPage() {
   const profileReady = Boolean(profile.username && profile.bio);
   const emailReady = Boolean(profile.email_verified || user.email_confirmed_at);
   const identityReady = profile.verification_status === "approved";
-  const payoutReady = Boolean(profile.stripe_onboarded);
+  const payoutReady = Boolean(paymentReadyQ.data);
+  const payoutText = payoutReady
+    ? provider === "lahza" ? "بيانات حسابك البنكي محفوظة لاستلام أرباحك." : "حساب Stripe جاهز للاستلام."
+    : provider === "lahza" ? "أضف بيانات حسابك البنكي من المحفظة لنحوّل لك أرباحك." : "اربط حساب استلام المدفوعات قبل قبول الطلبات.";
 
   const save = async () => {
     setSaving(true);
@@ -63,7 +69,7 @@ function SellerOnboardingPage() {
         <Step ok={profileReady} title="الملف المهني" text="اسم مستخدم ونبذة واضحة عن تخصصك." />
         <Step ok={emailReady} title="تأكيد البريد" text="يجب تأكيد ملكية البريد الإلكتروني." to="/auth/verify-email" action="تأكيد البريد" />
         <Step ok={identityReady} title="توثيق الهوية" text={identityReady ? "تم اعتماد وثيقة الهوية." : "ارفع وثيقة الهوية وانتظر مراجعة فريق المنصة."} to="/verification" action="توثيق الهوية" />
-        <Step ok={payoutReady} title="حساب استلام المدفوعات" text={payoutReady ? "حساب Stripe جاهز للاستلام." : "اربط حساب استلام المدفوعات قبل قبول الطلبات."} to="/wallet" action="إعداد الدفع" />
+        <Step ok={payoutReady} title="حساب استلام المدفوعات" text={payoutText} to="/wallet" action="إعداد الدفع" />
 
         <div className="rounded-2xl border border-border bg-card p-6">
           <div className="mb-4 flex items-center gap-2 font-extrabold text-primary"><Briefcase className="h-5 w-5 text-accent" /> البيانات المهنية</div>
