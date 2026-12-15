@@ -123,7 +123,7 @@ serve(async (req) => {
 
     return json({ error: "Unknown action" }, 400);
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    return json({ error: message }, 400);
+    console.error("admin-withdrawals failed:", err);
+    return json({ error: "تعذّر تنفيذ العملية، جرّب مرة ثانية" }, 400);
   }
 });

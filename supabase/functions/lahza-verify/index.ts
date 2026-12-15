@@ -23,6 +23,9 @@ const corsHeaders = {
 // and pay, so the order stays pending for it.
 const FAILED_STATUSES = new Set(["failed", "reversed"]);
 
+/** An error whose message is safe to show the buyer. */
+class PublicError extends Error {}
+
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -105,7 +108,7 @@ serve(async (req) => {
       );
       if (walletError) {
         console.error("Failed to record Lahza payment:", walletError);
-        throw new Error("Payment received but could not be recorded. Please contact support.");
+        throw new PublicError("Payment received but could not be recorded. Please contact support.");
       }
 
       const duplicate = Boolean((walletResult as { duplicate?: boolean } | null)?.duplicate);
@@ -143,7 +146,12 @@ serve(async (req) => {
 
     return json({ status: "processing", order_id: order.id });
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    // Lahza and database errors stay in the logs; the buyer gets a short
+    // message they can act on.
+    console.error("lahza-verify failed:", err);
+    const message = err instanceof PublicError
+      ? err.message
+      : "Could not confirm the payment right now. Please try again in a minute.";
     return json({ error: message }, 400);
   }
 });
