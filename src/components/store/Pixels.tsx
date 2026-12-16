@@ -1,0 +1,40 @@
+import { useEffect } from "react";
+
+const META_ID = import.meta.env.VITE_META_PIXEL_ID as string | undefined;
+const TIKTOK_ID = import.meta.env.VITE_TIKTOK_PIXEL_ID as string | undefined;
+const SNAP_ID = import.meta.env.VITE_SNAP_PIXEL_ID as string | undefined;
+
+const SAFE_ID = /^[A-Za-z0-9-]{4,64}$/;
+
+function inject(id: string, code: string) {
+  if (document.getElementById(id)) return;
+  const s = document.createElement("script");
+  s.id = id;
+  s.text = code;
+  document.head.appendChild(s);
+}
+
+/** Loads the Meta, TikTok and Snapchat pixels for the IDs set in the environment. */
+export function Pixels() {
+  useEffect(() => {
+    if (META_ID && SAFE_ID.test(META_ID)) {
+      inject(
+        "meta-pixel",
+        `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${META_ID}');fbq('track','PageView');`,
+      );
+    }
+    if (TIKTOK_ID && SAFE_ID.test(TIKTOK_ID)) {
+      inject(
+        "tiktok-pixel",
+        `!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e};ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=i,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};var o=document.createElement("script");o.type="text/javascript",o.async=!0,o.src=i+"?sdkid="+e+"&lib="+t;var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};ttq.load('${TIKTOK_ID}');ttq.page();}(window,document,'ttq');`,
+      );
+    }
+    if (SNAP_ID && SAFE_ID.test(SNAP_ID)) {
+      inject(
+        "snap-pixel",
+        `(function(e,t,n){if(e.snaptr)return;var a=e.snaptr=function(){a.handleRequest?a.handleRequest.apply(a,arguments):a.queue.push(arguments)};a.queue=[];var s='script';var r=t.createElement(s);r.async=!0;r.src=n;var u=t.getElementsByTagName(s)[0];u.parentNode.insertBefore(r,u);})(window,document,'https://sc-static.net/scevent.min.js');snaptr('init','${SNAP_ID}',{});snaptr('track','PAGE_VIEW');`,
+      );
+    }
+  }, []);
+  return null;
+}

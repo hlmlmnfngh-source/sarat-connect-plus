@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { AuthProvider } from "@/hooks/use-auth";
 import { Toaster } from "sonner";
+import { Pixels } from "@/components/store/Pixels";
 
 function NotFoundComponent() {
   return (
@@ -91,17 +92,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "سرعات — منصة الخدمات والمشاريع المستقلة" },
-      { name: "description", content: "سرعات: سوق العمل الحر العربي الأول. اطلب الخدمات الجاهزة أو انشر مشروعك واستقبل عروض المستقلين." },
-      { property: "og:title", content: "سرعات — منصة الخدمات والمشاريع المستقلة" },
-      { property: "og:description", content: "سرعات: سوق العمل الحر العربي الأول. اطلب الخدمات الجاهزة أو انشر مشروعك واستقبل عروض المستقلين." },
+      { title: "سرعات — تسوق بالدفع عند الاستلام" },
+      { name: "description", content: "منتجات مختارة بتوصيل سريع لكل مدن السعودية والإمارات، والدفع نقداً عند الاستلام." },
+      { property: "og:title", content: "سرعات — تسوق بالدفع عند الاستلام" },
+      { property: "og:description", content: "منتجات مختارة بتوصيل سريع لكل مدن السعودية والإمارات، والدفع نقداً عند الاستلام." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       
-      { name: "twitter:title", content: "سرعات — منصة الخدمات والمشاريع المستقلة" },
-      { name: "twitter:description", content: "سرعات: سوق العمل الحر العربي الأول. اطلب الخدمات الجاهزة أو انشر مشروعك واستقبل عروض المستقلين." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/02c350b3-9207-48f6-b93a-445db31a716d/id-preview-05a678f0--ab5d721f-74a9-42b9-b28c-6c21286a9693.lovable.app-1781024231596.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/02c350b3-9207-48f6-b93a-445db31a716d/id-preview-05a678f0--ab5d721f-74a9-42b9-b28c-6c21286a9693.lovable.app-1781024231596.png" },
+      { name: "twitter:title", content: "سرعات — تسوق بالدفع عند الاستلام" },
+      { name: "twitter:description", content: "منتجات مختارة بتوصيل سريع لكل مدن السعودية والإمارات، والدفع نقداً عند الاستلام." },
     ],
     links: [
       {
@@ -144,6 +143,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <Outlet />
+        <Pixels />
         <Toaster position="top-center" richColors dir="rtl" />
       </AuthProvider>
     </QueryClientProvider>
