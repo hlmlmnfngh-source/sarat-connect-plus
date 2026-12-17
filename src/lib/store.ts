@@ -26,6 +26,17 @@ export function formatPrice(value: number | string | null | undefined, country: 
   return `${n.toLocaleString("ar-SA-u-nu-latn", { maximumFractionDigits: 2 })} ${label}`;
 }
 
+/** Only https image links are rendered; anything else is dropped. */
+export function safeImageUrl(src: string | null | undefined): string | undefined {
+  if (!src) return undefined;
+  try {
+    const url = new URL(src);
+    return url.protocol === "https:" ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function discountPercent(p: Pick<StoreProduct, "price" | "compare_at_price">) {
   const was = Number(p.compare_at_price ?? 0);
   const now = Number(p.price);

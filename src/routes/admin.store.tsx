@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
-import { formatPrice, type Country, type StoreOrder, type StoreProduct } from "@/lib/store";
+import { formatPrice, safeImageUrl, type Country, type StoreOrder, type StoreProduct } from "@/lib/store";
 
 export const Route = createFileRoute("/admin/store")({
   head: () => ({ meta: [{ title: "لوحة المتجر" }, { name: "robots", content: "noindex" }] }),
@@ -576,7 +576,7 @@ function ProductEditor({ product, onDone }: { product: StoreProduct | null; onDo
         <div className="flex flex-wrap gap-2">
           {f.images.map((src, i) => (
             <div key={src} className="relative h-20 w-20 overflow-hidden rounded-lg border border-border">
-              <img src={src} alt="" className="h-full w-full object-cover" />
+              <img src={safeImageUrl(src)} alt="" className="h-full w-full object-cover" />
               <button
                 type="button"
                 onClick={() => setF((p) => ({ ...p, images: p.images.filter((_, j) => j !== i) }))}
