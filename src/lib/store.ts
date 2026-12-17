@@ -15,10 +15,22 @@ export const STORE_WHATSAPP = (import.meta.env.VITE_STORE_WHATSAPP || "").replac
 
 export type Country = "SA" | "AE";
 
-export const COUNTRIES: Record<Country, { label: string; currency: string; currencyLabel: string; phoneHint: string }> = {
+export const COUNTRIES: Record<
+  Country,
+  { label: string; currency: string; currencyLabel: string; phoneHint: string }
+> = {
   SA: { label: "السعودية", currency: "SAR", currencyLabel: "ر.س", phoneHint: "05XXXXXXXX" },
   AE: { label: "الإمارات", currency: "AED", currencyLabel: "د.إ", phoneHint: "05XXXXXXXX" },
 };
+
+/** Prices are stored in SAR. UAE customers pay in AED at the fixed peg (3.6725 / 3.75). */
+export const AED_PER_SAR = 0.9793;
+
+/** Selling price in the customer's currency; must match place_store_order in the database. */
+export function localPrice(sar: number | string | null | undefined, country: Country) {
+  const n = Number(sar ?? 0);
+  return country === "AE" ? Math.ceil(Math.round(n * AED_PER_SAR * 1e6) / 1e6) : n;
+}
 
 export function formatPrice(value: number | string | null | undefined, country: Country = "SA") {
   const n = Number(value ?? 0);
@@ -141,7 +153,9 @@ export const cart = {
   },
   setQuantity(productId: string, quantity: number) {
     const q = Math.max(0, Math.min(10, quantity));
-    write(read().flatMap((l) => (l.productId === productId ? (q ? [{ ...l, quantity: q }] : []) : [l])));
+    write(
+      read().flatMap((l) => (l.productId === productId ? (q ? [{ ...l, quantity: q }] : []) : [l])),
+    );
   },
   remove(productId: string) {
     write(read().filter((l) => l.productId !== productId));
@@ -159,14 +173,23 @@ type PixelWindow = Window & {
   snaptr?: (...args: unknown[]) => void;
 };
 
-export function trackEvent(event: "AddToCart" | "InitiateCheckout" | "Purchase", data: { value?: number; currency?: string } = {}) {
+export function trackEvent(
+  event: "AddToCart" | "InitiateCheckout" | "Purchase",
+  data: { value?: number; currency?: string } = {},
+) {
   if (typeof window === "undefined") return;
   const w = window as PixelWindow;
   try {
     w.fbq?.("track", event, data);
-    const tt = { AddToCart: "AddToCart", InitiateCheckout: "InitiateCheckout", Purchase: "CompletePayment" }[event];
+    const tt = {
+      AddToCart: "AddToCart",
+      InitiateCheckout: "InitiateCheckout",
+      Purchase: "CompletePayment",
+    }[event];
     w.ttq?.track(tt, data);
-    const sc = { AddToCart: "ADD_CART", InitiateCheckout: "START_CHECKOUT", Purchase: "PURCHASE" }[event];
+    const sc = { AddToCart: "ADD_CART", InitiateCheckout: "START_CHECKOUT", Purchase: "PURCHASE" }[
+      event
+    ];
     w.snaptr?.("track", sc, { price: data.value, currency: data.currency });
   } catch {
     // a blocked pixel must never break the store
