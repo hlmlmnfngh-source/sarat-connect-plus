@@ -830,6 +830,7 @@ export type Database = {
           items: Json
           notes: string | null
           order_number: number
+          owner_notified_at: string | null
           phone: string
           shipping_total: number
           status: string
@@ -849,6 +850,7 @@ export type Database = {
           id?: string
           items: Json
           notes?: string | null
+          owner_notified_at?: string | null
           phone: string
           shipping_total?: number
           status?: string
@@ -868,6 +870,7 @@ export type Database = {
           id?: string
           items?: Json
           notes?: string | null
+          owner_notified_at?: string | null
           phone?: string
           shipping_total?: number
           status?: string
@@ -1143,6 +1146,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_store_products: {
+        Args: never
+        Returns: Database["public"]["Tables"]["store_products"]["Row"][]
+      }
       place_store_order: {
         Args: {
           p_address: string

@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ImageOff } from "lucide-react";
-import { discountPercent, formatPrice, type StoreProduct } from "@/lib/store";
+import { discountPercent, formatPrice, type PublicStoreProduct } from "@/lib/store";
 
-export function ProductCard({ product }: { product: StoreProduct }) {
+export function ProductCard({ product }: { product: PublicStoreProduct }) {
   const off = discountPercent(product);
   const image = product.images?.[0];
   return (

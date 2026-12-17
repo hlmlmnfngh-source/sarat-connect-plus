@@ -80,6 +80,10 @@ function CartPage() {
       return;
     }
     const order = data[0];
+    // Email the owner; a failure here must not block the buyer.
+    void supabase.functions
+      .invoke("store-order-notify", { body: { order_id: order.order_id } })
+      .catch(() => undefined);
     trackEvent("Purchase", { value: Number(order.total), currency: COUNTRIES[country].currency });
     cart.clear();
     navigate({

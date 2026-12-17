@@ -287,4 +287,33 @@ BEGIN
   RAISE NOTICE '[OK] launch fixes intact';
 END $$;
 
+-- --------------------------------------------------------------------------
+-- 10. COD store: visitors can't read product cost or supplier columns, and
+--     only admins can list products with costs. Skipped until migration
+--     20261217090000 runs.
+-- --------------------------------------------------------------------------
+DO $$
+BEGIN
+  IF to_regclass('public.store_products') IS NULL OR NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'store_orders' AND column_name = 'owner_notified_at'
+  ) THEN
+    RAISE NOTICE '[SKIP] store costs: migration 20261217090000 not applied yet';
+    RETURN;
+  END IF;
+  IF has_column_privilege('anon', 'public.store_products', 'cost_price', 'SELECT')
+     OR has_column_privilege('anon', 'public.store_products', 'supplier_sku', 'SELECT')
+     OR has_column_privilege('authenticated', 'public.store_products', 'cost_price', 'SELECT') THEN
+    RAISE EXCEPTION 'store product costs readable by clients';
+  END IF;
+  IF has_function_privilege('anon', 'public.admin_store_products()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'admin_store_products callable by anon';
+  END IF;
+  IF has_table_privilege('anon', 'public.store_orders', 'SELECT')
+     OR has_table_privilege('anon', 'public.store_orders', 'INSERT') THEN
+    RAISE EXCEPTION 'store orders open to anon';
+  END IF;
+  RAISE NOTICE '[OK] store costs private';
+END $$;
+
 \echo 'SECURITY REGRESSION SUITE: OK'

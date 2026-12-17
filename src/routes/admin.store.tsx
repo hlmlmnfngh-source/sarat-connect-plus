@@ -311,11 +311,8 @@ function ProductsTab() {
   const { data: products = [], isLoading } = useQuery({
     queryKey: ["admin-products"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("store_products")
-        .select("*")
-        .order("sort_order")
-        .order("created_at", { ascending: false });
+      // Cost and supplier columns are owner-only, so read through the RPC.
+      const { data, error } = await supabase.rpc("admin_store_products");
       if (error) throw error;
       return data;
     },

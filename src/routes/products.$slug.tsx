@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { PageShell } from "@/components/site/PageShell";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { cart, discountPercent, formatPrice, STORE_NAME, trackEvent } from "@/lib/store";
+import { cart, discountPercent, formatPrice, PUBLIC_PRODUCT_COLUMNS, STORE_NAME, trackEvent } from "@/lib/store";
 
 export const Route = createFileRoute("/products/$slug")({
   head: () => ({ meta: [{ title: `منتج — ${STORE_NAME}` }] }),
@@ -24,7 +24,7 @@ function ProductPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("store_products")
-        .select("*")
+        .select(PUBLIC_PRODUCT_COLUMNS)
         .eq("slug", slug)
         .eq("is_active", true)
         .maybeSingle();

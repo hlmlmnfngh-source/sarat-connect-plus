@@ -2,6 +2,11 @@ import { useSyncExternalStore } from "react";
 import type { Tables } from "@/integrations/supabase/types";
 
 export type StoreProduct = Tables<"store_products">;
+
+/** Columns visitors can read: the cost and supplier fields are owner-only. */
+export const PUBLIC_PRODUCT_COLUMNS =
+  "id,slug,name,description,category,images,video_url,price,compare_at_price,shipping_fee,stock,is_active,sort_order,created_at,updated_at";
+export type PublicStoreProduct = Omit<StoreProduct, "cost_price" | "supplier" | "supplier_sku">;
 export type StoreOrder = Tables<"store_orders">;
 
 export const STORE_NAME = import.meta.env.VITE_STORE_NAME || "سرعات";
@@ -106,7 +111,7 @@ export function useCart() {
 }
 
 export const cart = {
-  add(p: StoreProduct, quantity = 1) {
+  add(p: PublicStoreProduct, quantity = 1) {
     const lines = [...read()];
     const i = lines.findIndex((l) => l.productId === p.id);
     if (i >= 0) {

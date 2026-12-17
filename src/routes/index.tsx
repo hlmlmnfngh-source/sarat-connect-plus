@@ -5,7 +5,7 @@ import { Banknote, PackageCheck, RotateCcw, Truck } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
 import { ProductCard } from "@/components/store/ProductCard";
 import { supabase } from "@/integrations/supabase/client";
-import { STORE_NAME } from "@/lib/store";
+import { PUBLIC_PRODUCT_COLUMNS, STORE_NAME } from "@/lib/store";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -28,7 +28,7 @@ function StoreHome() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("store_products")
-        .select("*")
+        .select(PUBLIC_PRODUCT_COLUMNS)
         .eq("is_active", true)
         .order("sort_order", { ascending: true })
         .order("created_at", { ascending: false });
