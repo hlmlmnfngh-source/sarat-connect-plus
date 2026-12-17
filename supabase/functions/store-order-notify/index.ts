@@ -28,6 +28,13 @@ function json(body: unknown, status = 200) {
   });
 }
 
+// Secrets pasted from a browser can carry invisible characters (direction marks,
+// non-breaking spaces). API keys and email addresses are plain ASCII, so keep
+// only printable ASCII; otherwise fetch rejects the Authorization header.
+function cleanSecret(value: string | undefined) {
+  return (value ?? "").replace(/[^\x21-\x7E]/g, "");
+}
+
 function escapeHtml(value: unknown) {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
@@ -42,8 +49,8 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const apiKey = Deno.env.get("RESEND_API_KEY");
-    const ownerEmail = Deno.env.get("STORE_OWNER_EMAIL");
+    const apiKey = cleanSecret(Deno.env.get("RESEND_API_KEY"));
+    const ownerEmail = cleanSecret(Deno.env.get("STORE_OWNER_EMAIL"));
     if (!apiKey || !ownerEmail) return json({ ok: true, skipped: "not_configured" });
 
     const { order_id } = await req.json().catch(() => ({}));
@@ -76,7 +83,7 @@ serve(async (req) => {
           `<li>${escapeHtml(l.name)} × ${escapeHtml(l.quantity)}${l.supplier_sku ? ` (${escapeHtml(l.supplier_sku)})` : ""}</li>`,
       )
       .join("");
-    const siteUrl = Deno.env.get("STORE_SITE_URL") ?? "";
+    const siteUrl = cleanSecret(Deno.env.get("STORE_SITE_URL")).replace(/\/+$/, "");
     const html = `
       <div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;line-height:1.7">
         <h2>طلب جديد رقم ${escapeHtml(order.order_number)}</h2>
@@ -88,21 +95,30 @@ serve(async (req) => {
         ${siteUrl ? `<p><a href="${escapeHtml(siteUrl)}/admin/store">افتح لوحة الطلبات</a></p>` : ""}
       </div>`;
 
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: Deno.env.get("STORE_EMAIL_FROM") ?? "Sarat Store <onboarding@resend.dev>",
-        to: [ownerEmail],
-        subject: `طلب جديد #${order.order_number} — ${order.total} ${order.currency}`,
-        html,
-      }),
-    });
+    // Release the claim if sending fails, so a later call can retry.
+    const release = () =>
+      admin.from("store_orders").update({ owner_notified_at: null }).eq("id", order_id);
+
+    let res: Response;
+    try {
+      res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: Deno.env.get("STORE_EMAIL_FROM") ?? "Sarat Store <onboarding@resend.dev>",
+          to: [ownerEmail],
+          subject: `طلب جديد #${order.order_number} — ${order.total} ${order.currency}`,
+          html,
+        }),
+      });
+    } catch (err) {
+      await release();
+      throw err;
+    }
 
     if (!res.ok) {
       console.error("Resend failed:", res.status, await res.text());
-      // Release the claim so a later call can retry.
-      await admin.from("store_orders").update({ owner_notified_at: null }).eq("id", order_id);
+      await release();
       return json({ ok: false }, 502);
     }
 
