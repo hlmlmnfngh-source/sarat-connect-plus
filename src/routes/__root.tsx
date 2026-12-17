@@ -16,14 +16,17 @@ import { Pixels } from "@/components/store/Pixels";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 text-center" dir="rtl">
+    <div
+      className="flex min-h-screen flex-col items-center justify-center bg-background px-4 text-center"
+      dir="rtl"
+    >
       <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-accent text-accent-foreground shadow-glow">
         <span className="text-2xl font-extrabold">؟</span>
       </div>
       <h1 className="text-7xl font-extrabold text-primary">٤٠٤</h1>
       <h2 className="mt-4 text-2xl font-bold text-foreground">الصفحة غير موجودة</h2>
       <p className="mt-2 max-w-md text-sm text-muted-foreground">
-        عذرًا، الصفحة التي تبحث عنها غير متوفرة أو تم نقلها. جرّب البحث أو العودة للصفحة الرئيسية.
+        عذرًا، الصفحة التي تبحث عنها غير متوفرة أو تم نقلها. ارجع للصفحة الرئيسية وتصفّح المنتجات.
       </p>
       <div className="mt-7 flex flex-wrap justify-center gap-3">
         <Link
@@ -33,16 +36,10 @@ function NotFoundComponent() {
           العودة للرئيسية
         </Link>
         <Link
-          to="/search"
-          className="inline-flex items-center justify-center rounded-xl border border-border px-6 py-3 text-sm font-bold text-foreground transition hover:bg-muted"
-        >
-          ابحث في سرعات
-        </Link>
-        <Link
           to="/help"
           className="inline-flex items-center justify-center rounded-xl border border-border px-6 py-3 text-sm font-bold text-foreground transition hover:bg-muted"
         >
-          مركز المساعدة
+          الأسئلة الشائعة
         </Link>
       </div>
     </div>
@@ -57,13 +54,11 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4" dir="rtl">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">تعذّر تحميل الصفحة</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          صار خطأ من عندنا. حدّث الصفحة أو ارجع للرئيسية.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -73,13 +68,13 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Try again
+            حاول مرة ثانية
           </button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Go home
+            الرئيسية
           </a>
         </div>
       </div>
@@ -93,14 +88,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "سرعات — تسوق بالدفع عند الاستلام" },
-      { name: "description", content: "منتجات مختارة بتوصيل سريع لكل مدن السعودية والإمارات، والدفع نقداً عند الاستلام." },
+      {
+        name: "description",
+        content: "منتجات مختارة بتوصيل سريع لكل مدن السعودية والإمارات، والدفع نقداً عند الاستلام.",
+      },
       { property: "og:title", content: "سرعات — تسوق بالدفع عند الاستلام" },
-      { property: "og:description", content: "منتجات مختارة بتوصيل سريع لكل مدن السعودية والإمارات، والدفع نقداً عند الاستلام." },
+      {
+        property: "og:description",
+        content: "منتجات مختارة بتوصيل سريع لكل مدن السعودية والإمارات، والدفع نقداً عند الاستلام.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      
+
       { name: "twitter:title", content: "سرعات — تسوق بالدفع عند الاستلام" },
-      { name: "twitter:description", content: "منتجات مختارة بتوصيل سريع لكل مدن السعودية والإمارات، والدفع نقداً عند الاستلام." },
+      {
+        name: "twitter:description",
+        content: "منتجات مختارة بتوصيل سريع لكل مدن السعودية والإمارات، والدفع نقداً عند الاستلام.",
+      },
     ],
     links: [
       {

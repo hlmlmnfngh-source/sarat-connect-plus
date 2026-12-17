@@ -4,6 +4,9 @@ import { STORE_NAME, STORE_WHATSAPP } from "@/lib/store";
 
 export function StoreFooter() {
   const links = [
+    { label: "تتبع طلبك", to: "/track" },
+    { label: "الأسئلة الشائعة", to: "/help" },
+    { label: "من نحن", to: "/about" },
     { label: "الشحن والتوصيل", to: "/shipping" },
     { label: "سياسة الاسترجاع", to: "/returns" },
     { label: "الشروط والأحكام", to: "/terms" },
@@ -57,7 +60,9 @@ export function StoreFooter() {
       </div>
       <div className="border-t border-white/10">
         <div className="container mx-auto px-4 py-5 text-center text-sm text-primary-foreground/60 lg:px-6">
-          <p>© {new Date().getFullYear()} {STORE_NAME}. جميع الحقوق محفوظة</p>
+          <p>
+            © {new Date().getFullYear()} {STORE_NAME}. جميع الحقوق محفوظة
+          </p>
         </div>
       </div>
     </footer>

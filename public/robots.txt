@@ -1,15 +1,9 @@
 User-agent: *
 Allow: /
 Disallow: /auth
-Disallow: /dashboard/
-Disallow: /wallet
-Disallow: /orders
-Disallow: /messages
-Disallow: /notifications
-Disallow: /settings
 Disallow: /admin/
-Disallow: /verification
-Disallow: /seller/onboarding
-Disallow: /payment/
+Disallow: /cart
+Disallow: /order-success
+Disallow: /track
 
 Sitemap: https://sarat-connect-plus.vercel.app/sitemap.xml

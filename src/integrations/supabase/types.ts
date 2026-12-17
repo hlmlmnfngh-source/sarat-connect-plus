@@ -1146,6 +1146,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      track_store_order: {
+        Args: { p_order_number: number; p_phone: string }
+        Returns: {
+          created_at: string
+          currency: string
+          order_number: number
+          status: string
+          total: number
+        }[]
+      }
       admin_store_products: {
         Args: never
         Returns: Database["public"]["Tables"]["store_products"]["Row"][]

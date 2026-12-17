@@ -15,7 +15,9 @@ export const Route = createFileRoute("/order-success")({
     const r = search.safeParse(s);
     return r.success ? r.data : {};
   },
-  head: () => ({ meta: [{ title: `تم استلام طلبك — ${STORE_NAME}` }, { name: "robots", content: "noindex" }] }),
+  head: () => ({
+    meta: [{ title: `تم استلام طلبك — ${STORE_NAME}` }, { name: "robots", content: "noindex" }],
+  }),
   component: OrderSuccess,
 });
 
@@ -29,7 +31,9 @@ function OrderSuccess() {
         <h1 className="mt-4 text-2xl font-extrabold">تم استلام طلبك</h1>
         {n && <p className="mt-2 text-muted-foreground">رقم الطلب: #{n}</p>}
         {total !== undefined && (
-          <p className="mt-1 text-muted-foreground">المبلغ عند الاستلام: {formatPrice(total, country)}</p>
+          <p className="mt-1 text-muted-foreground">
+            المبلغ عند الاستلام: {formatPrice(total, country)}
+          </p>
         )}
         <p className="mt-6 leading-7">بنتصل فيك خلال 24 ساعة نأكد الطلب. خلّي جوالك قريب منك.</p>
         {STORE_WHATSAPP && (
@@ -43,7 +47,12 @@ function OrderSuccess() {
             تواصل معنا على واتساب
           </a>
         )}
-        <div className="mt-6">
+        <div className="mt-6 flex justify-center gap-6">
+          {n && (
+            <Link to="/track" search={{ n }} className="font-bold text-accent">
+              تتبع طلبك
+            </Link>
+          )}
           <Link to="/" className="font-bold text-accent">
             متابعة التسوق
           </Link>

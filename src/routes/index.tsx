@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Banknote, PackageCheck, RotateCcw, Truck } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
 import { ProductCard } from "@/components/store/ProductCard";
@@ -8,6 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { PUBLIC_PRODUCT_COLUMNS, STORE_NAME } from "@/lib/store";
 
 export const Route = createFileRoute("/")({
+  validateSearch: (s: Record<string, unknown>): { category?: string } =>
+    typeof s.category === "string" && s.category ? { category: s.category } : {},
   head: () => ({
     meta: [
       { title: `${STORE_NAME} — تسوق بالدفع عند الاستلام` },
@@ -22,8 +24,15 @@ export const Route = createFileRoute("/")({
 });
 
 function StoreHome() {
-  const [category, setCategory] = useState<string | null>(null);
-  const { data: products = [], isLoading, error } = useQuery({
+  const { category = null } = Route.useSearch();
+  const navigate = useNavigate({ from: "/" });
+  const setCategory = (c: string | null) =>
+    navigate({ search: c ? { category: c } : {}, replace: true, resetScroll: false });
+  const {
+    data: products = [],
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ["store-products"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -37,7 +46,10 @@ function StoreHome() {
     },
   });
 
-  const categories = useMemo(() => Array.from(new Set(products.map((p) => p.category))), [products]);
+  const categories = useMemo(
+    () => Array.from(new Set(products.map((p) => p.category))),
+    [products],
+  );
   const shown = category ? products.filter((p) => p.category === category) : products;
 
   const perks = [
@@ -85,7 +97,12 @@ function StoreHome() {
           <div className="mb-6 flex flex-wrap gap-2">
             <CategoryChip active={!category} onClick={() => setCategory(null)} label="الكل" />
             {categories.map((c) => (
-              <CategoryChip key={c} active={category === c} onClick={() => setCategory(c)} label={c} />
+              <CategoryChip
+                key={c}
+                active={category === c}
+                onClick={() => setCategory(c)}
+                label={c}
+              />
             ))}
           </div>
         )}
@@ -97,9 +114,13 @@ function StoreHome() {
             ))}
           </div>
         ) : error ? (
-          <p className="py-16 text-center text-muted-foreground">تعذّر تحميل المنتجات، حدّث الصفحة.</p>
+          <p className="py-16 text-center text-muted-foreground">
+            تعذّر تحميل المنتجات، حدّث الصفحة.
+          </p>
         ) : shown.length === 0 ? (
-          <p className="py-16 text-center text-muted-foreground">لا توجد منتجات حالياً، تابعنا قريباً.</p>
+          <p className="py-16 text-center text-muted-foreground">
+            لا توجد منتجات حالياً، تابعنا قريباً.
+          </p>
         ) : (
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {shown.map((p) => (
@@ -112,7 +133,15 @@ function StoreHome() {
   );
 }
 
-function CategoryChip({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) {
+function CategoryChip({
+  active,
+  onClick,
+  label,
+}: {
+  active: boolean;
+  onClick: () => void;
+  label: string;
+}) {
   return (
     <button
       onClick={onClick}

@@ -27,6 +27,7 @@ export function StoreHeader() {
 
   const links = [
     { to: "/", label: "الرئيسية" },
+    { to: "/track", label: "تتبع طلبك" },
     { to: "/shipping", label: "الشحن والتوصيل" },
     { to: "/returns", label: "الاسترجاع" },
     { to: "/contact", label: "تواصل معنا" },
@@ -47,7 +48,11 @@ export function StoreHeader() {
 
         <nav className="hidden items-center gap-1 text-sm font-medium md:flex">
           {links.map((l) => (
-            <Link key={l.to} to={l.to} className="rounded-md px-3 py-2 text-foreground/80 hover:text-foreground">
+            <Link
+              key={l.to}
+              to={l.to}
+              className="rounded-md px-3 py-2 text-foreground/80 hover:text-foreground"
+            >
               {l.label}
             </Link>
           ))}
@@ -75,7 +80,11 @@ export function StoreHeader() {
               </span>
             )}
           </Link>
-          <button onClick={() => setOpen(!open)} className="rounded-md p-2 md:hidden" aria-label="القائمة">
+          <button
+            onClick={() => setOpen(!open)}
+            className="rounded-md p-2 md:hidden"
+            aria-label="القائمة"
+          >
             <Menu className="h-5 w-5" />
           </button>
         </div>

@@ -13,44 +13,19 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as ContactRouteImport } from './routes/contact'
-import { Route as FastServicesRouteImport } from './routes/fast-services'
-import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as HelpRouteImport } from './routes/help'
-import { Route as MessagesRouteImport } from './routes/messages'
-import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OrderSuccessRouteImport } from './routes/order-success'
-import { Route as OrdersRouteImport } from './routes/orders'
-import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ReturnsRouteImport } from './routes/returns'
-import { Route as SearchRouteImport } from './routes/search'
-import { Route as SecurityRouteImport } from './routes/security'
-import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ShippingRouteImport } from './routes/shipping'
 import { Route as TermsRouteImport } from './routes/terms'
-import { Route as VerificationRouteImport } from './routes/verification'
-import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as TrackRouteImport } from './routes/track'
 import { Route as AdminStoreRouteImport } from './routes/admin.store'
-import { Route as AdminVerificationRouteImport } from './routes/admin.verification'
 import { Route as AuthIndexRouteImport } from './routes/auth.index'
 import { Route as AuthForgotPasswordRouteImport } from './routes/auth.forgot-password'
 import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-password'
-import { Route as AuthVerifyEmailRouteImport } from './routes/auth.verify-email'
 import { Route as CategoriesCategoryRouteImport } from './routes/categories.$category'
-import { Route as DashboardBuyerRouteImport } from './routes/dashboard.buyer'
-import { Route as DashboardSellerRouteImport } from './routes/dashboard.seller'
-import { Route as PaymentCancelledRouteImport } from './routes/payment.cancelled'
-import { Route as PaymentSuccessRouteImport } from './routes/payment.success'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
-import { Route as ProfileUserIdRouteImport } from './routes/profile.$userId'
-import { Route as ProjectsIndexRouteImport } from './routes/projects.index'
-import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
-import { Route as ProjectsNewRouteImport } from './routes/projects.new'
-import { Route as SellerOnboardingRouteImport } from './routes/seller.onboarding'
-import { Route as ServicesIndexRouteImport } from './routes/services.index'
-import { Route as ServicesCreateRouteImport } from './routes/services.create'
-import { Route as ServicesIdIndexRouteImport } from './routes/services.$id.index'
-import { Route as ServicesIdEditRouteImport } from './routes/services.$id.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -72,44 +47,14 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FastServicesRoute = FastServicesRouteImport.update({
-  id: '/fast-services',
-  path: '/fast-services',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FavoritesRoute = FavoritesRouteImport.update({
-  id: '/favorites',
-  path: '/favorites',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const HelpRoute = HelpRouteImport.update({
   id: '/help',
   path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MessagesRoute = MessagesRouteImport.update({
-  id: '/messages',
-  path: '/messages',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NotificationsRoute = NotificationsRouteImport.update({
-  id: '/notifications',
-  path: '/notifications',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const OrderSuccessRoute = OrderSuccessRouteImport.update({
   id: '/order-success',
   path: '/order-success',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OrdersRoute = OrdersRouteImport.update({
-  id: '/orders',
-  path: '/orders',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PricingRoute = PricingRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -122,21 +67,6 @@ const ReturnsRoute = ReturnsRouteImport.update({
   path: '/returns',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SearchRoute = SearchRouteImport.update({
-  id: '/search',
-  path: '/search',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SecurityRoute = SecurityRouteImport.update({
-  id: '/security',
-  path: '/security',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ShippingRoute = ShippingRouteImport.update({
   id: '/shipping',
   path: '/shipping',
@@ -147,24 +77,14 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
-const VerificationRoute = VerificationRouteImport.update({
-  id: '/verification',
-  path: '/verification',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const WalletRoute = WalletRouteImport.update({
-  id: '/wallet',
-  path: '/wallet',
+const TrackRoute = TrackRouteImport.update({
+  id: '/track',
+  path: '/track',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminStoreRoute = AdminStoreRouteImport.update({
   id: '/admin/store',
   path: '/admin/store',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminVerificationRoute = AdminVerificationRouteImport.update({
-  id: '/admin/verification',
-  path: '/admin/verification',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthIndexRoute = AuthIndexRouteImport.update({
@@ -182,84 +102,14 @@ const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
   path: '/auth/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthVerifyEmailRoute = AuthVerifyEmailRouteImport.update({
-  id: '/auth/verify-email',
-  path: '/auth/verify-email',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const CategoriesCategoryRoute = CategoriesCategoryRouteImport.update({
   id: '/categories/$category',
   path: '/categories/$category',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DashboardBuyerRoute = DashboardBuyerRouteImport.update({
-  id: '/dashboard/buyer',
-  path: '/dashboard/buyer',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardSellerRoute = DashboardSellerRouteImport.update({
-  id: '/dashboard/seller',
-  path: '/dashboard/seller',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PaymentCancelledRoute = PaymentCancelledRouteImport.update({
-  id: '/payment/cancelled',
-  path: '/payment/cancelled',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PaymentSuccessRoute = PaymentSuccessRouteImport.update({
-  id: '/payment/success',
-  path: '/payment/success',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ProductsSlugRoute = ProductsSlugRouteImport.update({
   id: '/products/$slug',
   path: '/products/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProfileUserIdRoute = ProfileUserIdRouteImport.update({
-  id: '/profile/$userId',
-  path: '/profile/$userId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
-  id: '/projects/',
-  path: '/projects/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProjectsIdRoute = ProjectsIdRouteImport.update({
-  id: '/projects/$id',
-  path: '/projects/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProjectsNewRoute = ProjectsNewRouteImport.update({
-  id: '/projects/new',
-  path: '/projects/new',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SellerOnboardingRoute = SellerOnboardingRouteImport.update({
-  id: '/seller/onboarding',
-  path: '/seller/onboarding',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ServicesIndexRoute = ServicesIndexRouteImport.update({
-  id: '/services/',
-  path: '/services/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ServicesCreateRoute = ServicesCreateRouteImport.update({
-  id: '/services/create',
-  path: '/services/create',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ServicesIdIndexRoute = ServicesIdIndexRouteImport.update({
-  id: '/services/$id/',
-  path: '/services/$id/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ServicesIdEditRoute = ServicesIdEditRouteImport.update({
-  id: '/services/$id/edit',
-  path: '/services/$id/edit',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -268,88 +118,38 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
-  '/fast-services': typeof FastServicesRoute
-  '/favorites': typeof FavoritesRoute
   '/help': typeof HelpRoute
-  '/messages': typeof MessagesRoute
-  '/notifications': typeof NotificationsRoute
   '/order-success': typeof OrderSuccessRoute
-  '/orders': typeof OrdersRoute
-  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/returns': typeof ReturnsRoute
-  '/search': typeof SearchRoute
-  '/security': typeof SecurityRoute
-  '/settings': typeof SettingsRoute
   '/shipping': typeof ShippingRoute
   '/terms': typeof TermsRoute
-  '/verification': typeof VerificationRoute
-  '/wallet': typeof WalletRoute
+  '/track': typeof TrackRoute
   '/admin/store': typeof AdminStoreRoute
-  '/admin/verification': typeof AdminVerificationRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
-  '/auth/verify-email': typeof AuthVerifyEmailRoute
   '/categories/$category': typeof CategoriesCategoryRoute
-  '/dashboard/buyer': typeof DashboardBuyerRoute
-  '/dashboard/seller': typeof DashboardSellerRoute
-  '/payment/cancelled': typeof PaymentCancelledRoute
-  '/payment/success': typeof PaymentSuccessRoute
   '/products/$slug': typeof ProductsSlugRoute
-  '/profile/$userId': typeof ProfileUserIdRoute
-  '/projects/$id': typeof ProjectsIdRoute
-  '/projects/new': typeof ProjectsNewRoute
-  '/seller/onboarding': typeof SellerOnboardingRoute
-  '/services/create': typeof ServicesCreateRoute
   '/auth/': typeof AuthIndexRoute
-  '/projects/': typeof ProjectsIndexRoute
-  '/services/': typeof ServicesIndexRoute
-  '/services/$id/edit': typeof ServicesIdEditRoute
-  '/services/$id/': typeof ServicesIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
-  '/fast-services': typeof FastServicesRoute
-  '/favorites': typeof FavoritesRoute
   '/help': typeof HelpRoute
-  '/messages': typeof MessagesRoute
-  '/notifications': typeof NotificationsRoute
   '/order-success': typeof OrderSuccessRoute
-  '/orders': typeof OrdersRoute
-  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/returns': typeof ReturnsRoute
-  '/search': typeof SearchRoute
-  '/security': typeof SecurityRoute
-  '/settings': typeof SettingsRoute
   '/shipping': typeof ShippingRoute
   '/terms': typeof TermsRoute
-  '/verification': typeof VerificationRoute
-  '/wallet': typeof WalletRoute
+  '/track': typeof TrackRoute
   '/admin/store': typeof AdminStoreRoute
-  '/admin/verification': typeof AdminVerificationRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
-  '/auth/verify-email': typeof AuthVerifyEmailRoute
   '/categories/$category': typeof CategoriesCategoryRoute
-  '/dashboard/buyer': typeof DashboardBuyerRoute
-  '/dashboard/seller': typeof DashboardSellerRoute
-  '/payment/cancelled': typeof PaymentCancelledRoute
-  '/payment/success': typeof PaymentSuccessRoute
   '/products/$slug': typeof ProductsSlugRoute
-  '/profile/$userId': typeof ProfileUserIdRoute
-  '/projects/$id': typeof ProjectsIdRoute
-  '/projects/new': typeof ProjectsNewRoute
-  '/seller/onboarding': typeof SellerOnboardingRoute
-  '/services/create': typeof ServicesCreateRoute
   '/auth': typeof AuthIndexRoute
-  '/projects': typeof ProjectsIndexRoute
-  '/services': typeof ServicesIndexRoute
-  '/services/$id/edit': typeof ServicesIdEditRoute
-  '/services/$id': typeof ServicesIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -357,44 +157,19 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
-  '/fast-services': typeof FastServicesRoute
-  '/favorites': typeof FavoritesRoute
   '/help': typeof HelpRoute
-  '/messages': typeof MessagesRoute
-  '/notifications': typeof NotificationsRoute
   '/order-success': typeof OrderSuccessRoute
-  '/orders': typeof OrdersRoute
-  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/returns': typeof ReturnsRoute
-  '/search': typeof SearchRoute
-  '/security': typeof SecurityRoute
-  '/settings': typeof SettingsRoute
   '/shipping': typeof ShippingRoute
   '/terms': typeof TermsRoute
-  '/verification': typeof VerificationRoute
-  '/wallet': typeof WalletRoute
+  '/track': typeof TrackRoute
   '/admin/store': typeof AdminStoreRoute
-  '/admin/verification': typeof AdminVerificationRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
-  '/auth/verify-email': typeof AuthVerifyEmailRoute
   '/categories/$category': typeof CategoriesCategoryRoute
-  '/dashboard/buyer': typeof DashboardBuyerRoute
-  '/dashboard/seller': typeof DashboardSellerRoute
-  '/payment/cancelled': typeof PaymentCancelledRoute
-  '/payment/success': typeof PaymentSuccessRoute
   '/products/$slug': typeof ProductsSlugRoute
-  '/profile/$userId': typeof ProfileUserIdRoute
-  '/projects/$id': typeof ProjectsIdRoute
-  '/projects/new': typeof ProjectsNewRoute
-  '/seller/onboarding': typeof SellerOnboardingRoute
-  '/services/create': typeof ServicesCreateRoute
   '/auth/': typeof AuthIndexRoute
-  '/projects/': typeof ProjectsIndexRoute
-  '/services/': typeof ServicesIndexRoute
-  '/services/$id/edit': typeof ServicesIdEditRoute
-  '/services/$id/': typeof ServicesIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -403,132 +178,57 @@ export interface FileRouteTypes {
     | '/about'
     | '/cart'
     | '/contact'
-    | '/fast-services'
-    | '/favorites'
     | '/help'
-    | '/messages'
-    | '/notifications'
     | '/order-success'
-    | '/orders'
-    | '/pricing'
     | '/privacy'
     | '/returns'
-    | '/search'
-    | '/security'
-    | '/settings'
     | '/shipping'
     | '/terms'
-    | '/verification'
-    | '/wallet'
+    | '/track'
     | '/admin/store'
-    | '/admin/verification'
     | '/auth/forgot-password'
     | '/auth/reset-password'
-    | '/auth/verify-email'
     | '/categories/$category'
-    | '/dashboard/buyer'
-    | '/dashboard/seller'
-    | '/payment/cancelled'
-    | '/payment/success'
     | '/products/$slug'
-    | '/profile/$userId'
-    | '/projects/$id'
-    | '/projects/new'
-    | '/seller/onboarding'
-    | '/services/create'
     | '/auth/'
-    | '/projects/'
-    | '/services/'
-    | '/services/$id/edit'
-    | '/services/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/cart'
     | '/contact'
-    | '/fast-services'
-    | '/favorites'
     | '/help'
-    | '/messages'
-    | '/notifications'
     | '/order-success'
-    | '/orders'
-    | '/pricing'
     | '/privacy'
     | '/returns'
-    | '/search'
-    | '/security'
-    | '/settings'
     | '/shipping'
     | '/terms'
-    | '/verification'
-    | '/wallet'
+    | '/track'
     | '/admin/store'
-    | '/admin/verification'
     | '/auth/forgot-password'
     | '/auth/reset-password'
-    | '/auth/verify-email'
     | '/categories/$category'
-    | '/dashboard/buyer'
-    | '/dashboard/seller'
-    | '/payment/cancelled'
-    | '/payment/success'
     | '/products/$slug'
-    | '/profile/$userId'
-    | '/projects/$id'
-    | '/projects/new'
-    | '/seller/onboarding'
-    | '/services/create'
     | '/auth'
-    | '/projects'
-    | '/services'
-    | '/services/$id/edit'
-    | '/services/$id'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/cart'
     | '/contact'
-    | '/fast-services'
-    | '/favorites'
     | '/help'
-    | '/messages'
-    | '/notifications'
     | '/order-success'
-    | '/orders'
-    | '/pricing'
     | '/privacy'
     | '/returns'
-    | '/search'
-    | '/security'
-    | '/settings'
     | '/shipping'
     | '/terms'
-    | '/verification'
-    | '/wallet'
+    | '/track'
     | '/admin/store'
-    | '/admin/verification'
     | '/auth/forgot-password'
     | '/auth/reset-password'
-    | '/auth/verify-email'
     | '/categories/$category'
-    | '/dashboard/buyer'
-    | '/dashboard/seller'
-    | '/payment/cancelled'
-    | '/payment/success'
     | '/products/$slug'
-    | '/profile/$userId'
-    | '/projects/$id'
-    | '/projects/new'
-    | '/seller/onboarding'
-    | '/services/create'
     | '/auth/'
-    | '/projects/'
-    | '/services/'
-    | '/services/$id/edit'
-    | '/services/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -536,44 +236,19 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   CartRoute: typeof CartRoute
   ContactRoute: typeof ContactRoute
-  FastServicesRoute: typeof FastServicesRoute
-  FavoritesRoute: typeof FavoritesRoute
   HelpRoute: typeof HelpRoute
-  MessagesRoute: typeof MessagesRoute
-  NotificationsRoute: typeof NotificationsRoute
   OrderSuccessRoute: typeof OrderSuccessRoute
-  OrdersRoute: typeof OrdersRoute
-  PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   ReturnsRoute: typeof ReturnsRoute
-  SearchRoute: typeof SearchRoute
-  SecurityRoute: typeof SecurityRoute
-  SettingsRoute: typeof SettingsRoute
   ShippingRoute: typeof ShippingRoute
   TermsRoute: typeof TermsRoute
-  VerificationRoute: typeof VerificationRoute
-  WalletRoute: typeof WalletRoute
+  TrackRoute: typeof TrackRoute
   AdminStoreRoute: typeof AdminStoreRoute
-  AdminVerificationRoute: typeof AdminVerificationRoute
   AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
-  AuthVerifyEmailRoute: typeof AuthVerifyEmailRoute
   CategoriesCategoryRoute: typeof CategoriesCategoryRoute
-  DashboardBuyerRoute: typeof DashboardBuyerRoute
-  DashboardSellerRoute: typeof DashboardSellerRoute
-  PaymentCancelledRoute: typeof PaymentCancelledRoute
-  PaymentSuccessRoute: typeof PaymentSuccessRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
-  ProfileUserIdRoute: typeof ProfileUserIdRoute
-  ProjectsIdRoute: typeof ProjectsIdRoute
-  ProjectsNewRoute: typeof ProjectsNewRoute
-  SellerOnboardingRoute: typeof SellerOnboardingRoute
-  ServicesCreateRoute: typeof ServicesCreateRoute
   AuthIndexRoute: typeof AuthIndexRoute
-  ProjectsIndexRoute: typeof ProjectsIndexRoute
-  ServicesIndexRoute: typeof ServicesIndexRoute
-  ServicesIdEditRoute: typeof ServicesIdEditRoute
-  ServicesIdIndexRoute: typeof ServicesIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -606,20 +281,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/fast-services': {
-      id: '/fast-services'
-      path: '/fast-services'
-      fullPath: '/fast-services'
-      preLoaderRoute: typeof FastServicesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/favorites': {
-      id: '/favorites'
-      path: '/favorites'
-      fullPath: '/favorites'
-      preLoaderRoute: typeof FavoritesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/help': {
       id: '/help'
       path: '/help'
@@ -627,39 +288,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/messages': {
-      id: '/messages'
-      path: '/messages'
-      fullPath: '/messages'
-      preLoaderRoute: typeof MessagesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/notifications': {
-      id: '/notifications'
-      path: '/notifications'
-      fullPath: '/notifications'
-      preLoaderRoute: typeof NotificationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/order-success': {
       id: '/order-success'
       path: '/order-success'
       fullPath: '/order-success'
       preLoaderRoute: typeof OrderSuccessRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/orders': {
-      id: '/orders'
-      path: '/orders'
-      fullPath: '/orders'
-      preLoaderRoute: typeof OrdersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pricing': {
-      id: '/pricing'
-      path: '/pricing'
-      fullPath: '/pricing'
-      preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -676,27 +309,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReturnsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/search': {
-      id: '/search'
-      path: '/search'
-      fullPath: '/search'
-      preLoaderRoute: typeof SearchRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/security': {
-      id: '/security'
-      path: '/security'
-      fullPath: '/security'
-      preLoaderRoute: typeof SecurityRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/shipping': {
       id: '/shipping'
       path: '/shipping'
@@ -711,18 +323,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/verification': {
-      id: '/verification'
-      path: '/verification'
-      fullPath: '/verification'
-      preLoaderRoute: typeof VerificationRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/wallet': {
-      id: '/wallet'
-      path: '/wallet'
-      fullPath: '/wallet'
-      preLoaderRoute: typeof WalletRouteImport
+    '/track': {
+      id: '/track'
+      path: '/track'
+      fullPath: '/track'
+      preLoaderRoute: typeof TrackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/store': {
@@ -730,13 +335,6 @@ declare module '@tanstack/react-router' {
       path: '/admin/store'
       fullPath: '/admin/store'
       preLoaderRoute: typeof AdminStoreRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/verification': {
-      id: '/admin/verification'
-      path: '/admin/verification'
-      fullPath: '/admin/verification'
-      preLoaderRoute: typeof AdminVerificationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/': {
@@ -760,13 +358,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/auth/verify-email': {
-      id: '/auth/verify-email'
-      path: '/auth/verify-email'
-      fullPath: '/auth/verify-email'
-      preLoaderRoute: typeof AuthVerifyEmailRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/categories/$category': {
       id: '/categories/$category'
       path: '/categories/$category'
@@ -774,102 +365,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CategoriesCategoryRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/dashboard/buyer': {
-      id: '/dashboard/buyer'
-      path: '/dashboard/buyer'
-      fullPath: '/dashboard/buyer'
-      preLoaderRoute: typeof DashboardBuyerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboard/seller': {
-      id: '/dashboard/seller'
-      path: '/dashboard/seller'
-      fullPath: '/dashboard/seller'
-      preLoaderRoute: typeof DashboardSellerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/payment/cancelled': {
-      id: '/payment/cancelled'
-      path: '/payment/cancelled'
-      fullPath: '/payment/cancelled'
-      preLoaderRoute: typeof PaymentCancelledRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/payment/success': {
-      id: '/payment/success'
-      path: '/payment/success'
-      fullPath: '/payment/success'
-      preLoaderRoute: typeof PaymentSuccessRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/products/$slug': {
       id: '/products/$slug'
       path: '/products/$slug'
       fullPath: '/products/$slug'
       preLoaderRoute: typeof ProductsSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/profile/$userId': {
-      id: '/profile/$userId'
-      path: '/profile/$userId'
-      fullPath: '/profile/$userId'
-      preLoaderRoute: typeof ProfileUserIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/projects/': {
-      id: '/projects/'
-      path: '/projects'
-      fullPath: '/projects/'
-      preLoaderRoute: typeof ProjectsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/projects/$id': {
-      id: '/projects/$id'
-      path: '/projects/$id'
-      fullPath: '/projects/$id'
-      preLoaderRoute: typeof ProjectsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/projects/new': {
-      id: '/projects/new'
-      path: '/projects/new'
-      fullPath: '/projects/new'
-      preLoaderRoute: typeof ProjectsNewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/seller/onboarding': {
-      id: '/seller/onboarding'
-      path: '/seller/onboarding'
-      fullPath: '/seller/onboarding'
-      preLoaderRoute: typeof SellerOnboardingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/services/': {
-      id: '/services/'
-      path: '/services'
-      fullPath: '/services/'
-      preLoaderRoute: typeof ServicesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/services/create': {
-      id: '/services/create'
-      path: '/services/create'
-      fullPath: '/services/create'
-      preLoaderRoute: typeof ServicesCreateRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/services/$id/': {
-      id: '/services/$id/'
-      path: '/services/$id'
-      fullPath: '/services/$id/'
-      preLoaderRoute: typeof ServicesIdIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/services/$id/edit': {
-      id: '/services/$id/edit'
-      path: '/services/$id/edit'
-      fullPath: '/services/$id/edit'
-      preLoaderRoute: typeof ServicesIdEditRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -880,44 +380,19 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   CartRoute: CartRoute,
   ContactRoute: ContactRoute,
-  FastServicesRoute: FastServicesRoute,
-  FavoritesRoute: FavoritesRoute,
   HelpRoute: HelpRoute,
-  MessagesRoute: MessagesRoute,
-  NotificationsRoute: NotificationsRoute,
   OrderSuccessRoute: OrderSuccessRoute,
-  OrdersRoute: OrdersRoute,
-  PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   ReturnsRoute: ReturnsRoute,
-  SearchRoute: SearchRoute,
-  SecurityRoute: SecurityRoute,
-  SettingsRoute: SettingsRoute,
   ShippingRoute: ShippingRoute,
   TermsRoute: TermsRoute,
-  VerificationRoute: VerificationRoute,
-  WalletRoute: WalletRoute,
+  TrackRoute: TrackRoute,
   AdminStoreRoute: AdminStoreRoute,
-  AdminVerificationRoute: AdminVerificationRoute,
   AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
-  AuthVerifyEmailRoute: AuthVerifyEmailRoute,
   CategoriesCategoryRoute: CategoriesCategoryRoute,
-  DashboardBuyerRoute: DashboardBuyerRoute,
-  DashboardSellerRoute: DashboardSellerRoute,
-  PaymentCancelledRoute: PaymentCancelledRoute,
-  PaymentSuccessRoute: PaymentSuccessRoute,
   ProductsSlugRoute: ProductsSlugRoute,
-  ProfileUserIdRoute: ProfileUserIdRoute,
-  ProjectsIdRoute: ProjectsIdRoute,
-  ProjectsNewRoute: ProjectsNewRoute,
-  SellerOnboardingRoute: SellerOnboardingRoute,
-  ServicesCreateRoute: ServicesCreateRoute,
   AuthIndexRoute: AuthIndexRoute,
-  ProjectsIndexRoute: ProjectsIndexRoute,
-  ServicesIndexRoute: ServicesIndexRoute,
-  ServicesIdEditRoute: ServicesIdEditRoute,
-  ServicesIdIndexRoute: ServicesIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
