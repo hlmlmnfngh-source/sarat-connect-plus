@@ -25,12 +25,7 @@ const STATUSES: Record<string, { label: string; cls: string }> = {
   cancelled: { label: "ملغي", cls: "bg-muted text-muted-foreground" },
 };
 
-type OrderLine = {
-  name: string;
-  quantity: number;
-  unit_price: number;
-  supplier_sku: string | null;
-};
+type OrderLine = { name: string; quantity: number; unit_price: number; supplier_sku: string | null };
 
 function AdminStore() {
   const { user, loading } = useAuth();
@@ -49,22 +44,14 @@ function AdminStore() {
   });
 
   if (loading || (user && isLoading)) {
-    return (
-      <PageShell>
-        <div className="py-20 text-center text-muted-foreground">جاري التحميل...</div>
-      </PageShell>
-    );
+    return <PageShell><div className="py-20 text-center text-muted-foreground">جاري التحميل...</div></PageShell>;
   }
   if (!user) {
     return (
       <PageShell>
         <div className="py-20 text-center">
           <p>سجّل دخولك بحساب المدير.</p>
-          <Link
-            to="/auth"
-            search={{ next: "/admin/store" }}
-            className="mt-3 inline-block font-bold text-accent"
-          >
+          <Link to="/auth" search={{ next: "/admin/store" }} className="mt-3 inline-block font-bold text-accent">
             تسجيل الدخول
           </Link>
         </div>
@@ -72,11 +59,7 @@ function AdminStore() {
     );
   }
   if (!isAdmin) {
-    return (
-      <PageShell>
-        <div className="py-20 text-center text-destructive">هذه الصفحة لمدير المتجر فقط.</div>
-      </PageShell>
-    );
+    return <PageShell><div className="py-20 text-center text-destructive">هذه الصفحة لمدير المتجر فقط.</div></PageShell>;
   }
 
   return (
@@ -133,9 +116,9 @@ function MessagesTab() {
               {new Date(m.created_at).toLocaleString("ar-SA-u-nu-latn")}
             </span>
           </div>
-          <a href={`mailto:${m.email}`} dir="ltr" className="text-sm text-accent">
+          <p dir="ltr" className="text-right text-sm text-accent">
             {m.email}
-          </a>
+          </p>
           <p className="mt-2 whitespace-pre-line text-sm leading-6">{m.message}</p>
         </li>
       ))}
@@ -173,11 +156,7 @@ function OrdersTab() {
       deliveryRate: orders.length
         ? Math.round(
             (delivered.length /
-              Math.max(
-                1,
-                orders.filter((o) => ["delivered", "refused", "returned"].includes(o.status))
-                  .length,
-              )) *
+              Math.max(1, orders.filter((o) => ["delivered", "refused", "returned"].includes(o.status)).length)) *
               100,
           )
         : 0,
@@ -193,20 +172,7 @@ function OrdersTab() {
   const exportCsv = () => {
     const rows = shown.filter((o) => ["new", "confirmed"].includes(o.status));
     if (!rows.length) return toast.error("لا توجد طلبات جديدة أو مؤكدة للتصدير");
-    const header = [
-      "رقم الطلب",
-      "الاسم",
-      "الجوال",
-      "الدولة",
-      "المدينة",
-      "العنوان",
-      "المنتجات",
-      "SKU",
-      "الكمية",
-      "المبلغ عند الاستلام",
-      "العملة",
-      "ملاحظات",
-    ];
+    const header = ["رقم الطلب", "الاسم", "الجوال", "الدولة", "المدينة", "العنوان", "المنتجات", "SKU", "الكمية", "المبلغ عند الاستلام", "العملة", "ملاحظات"];
     const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const lines = rows.map((o) => {
       const items = (o.items as unknown as OrderLine[]) ?? [];
@@ -227,9 +193,7 @@ function OrdersTab() {
         .map(esc)
         .join(",");
     });
-    const blob = new Blob(["﻿" + [header.map(esc).join(","), ...lines].join("\n")], {
-      type: "text/csv;charset=utf-8",
-    });
+    const blob = new Blob(["﻿" + [header.map(esc).join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `orders-${new Date().toISOString().slice(0, 10)}.csv`;
@@ -269,9 +233,7 @@ function OrdersTab() {
       {isLoading ? (
         <p className="text-muted-foreground">جاري التحميل...</p>
       ) : shown.length === 0 ? (
-        <p className="rounded-2xl border border-border bg-card p-10 text-center text-muted-foreground">
-          لا توجد طلبات.
-        </p>
+        <p className="rounded-2xl border border-border bg-card p-10 text-center text-muted-foreground">لا توجد طلبات.</p>
       ) : (
         <div className="space-y-3">
           {shown.map((o) => (
@@ -283,13 +245,7 @@ function OrdersTab() {
   );
 }
 
-function OrderCard({
-  order: o,
-  onStatus,
-}: {
-  order: StoreOrder;
-  onStatus: (id: string, s: string) => void;
-}) {
+function OrderCard({ order: o, onStatus }: { order: StoreOrder; onStatus: (id: string, s: string) => void }) {
   const items = (o.items as unknown as OrderLine[]) ?? [];
   const country = (o.country as Country) ?? "SA";
   const profit = Number(o.total) - Number(o.cost_total);
@@ -301,9 +257,7 @@ function OrderCard({
         <div>
           <div className="flex items-center gap-2">
             <span className="font-extrabold">#{o.order_number}</span>
-            <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${s.cls}`}>
-              {s.label}
-            </span>
+            <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${s.cls}`}>{s.label}</span>
           </div>
           <p className="mt-1 text-sm">
             {o.customer_name} · <span dir="ltr">{o.phone}</span>
@@ -315,21 +269,15 @@ function OrderCard({
         </div>
         <div className="text-left text-sm">
           <div className="font-extrabold">{formatPrice(o.total, country)}</div>
-          <div className={profit >= 0 ? "text-success" : "text-destructive"}>
-            ربح: {formatPrice(profit, country)}
-          </div>
-          <div className="text-xs text-muted-foreground">
-            {new Date(o.created_at).toLocaleString("ar")}
-          </div>
+          <div className={profit >= 0 ? "text-success" : "text-destructive"}>ربح: {formatPrice(profit, country)}</div>
+          <div className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString("ar")}</div>
         </div>
       </div>
       <ul className="mt-3 space-y-1 border-t border-border pt-3 text-sm">
         {items.map((i, idx) => (
           <li key={idx}>
             {i.quantity} × {i.name}
-            {i.supplier_sku && (
-              <span className="text-xs text-muted-foreground"> ({i.supplier_sku})</span>
-            )}
+            {i.supplier_sku && <span className="text-xs text-muted-foreground"> ({i.supplier_sku})</span>}
           </li>
         ))}
       </ul>
@@ -451,37 +399,23 @@ function ProductsTab() {
           {products.map((p) => {
             const margin = Number(p.price) - Number(p.cost_price);
             return (
-              <div
-                key={p.id}
-                className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3"
-              >
+              <div key={p.id} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3">
                 <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-muted">
-                  {p.images?.[0] && (
-                    <img src={p.images[0]} alt="" className="h-full w-full object-cover" />
-                  )}
+                  {p.images?.[0] && <img src={p.images[0]} alt="" className="h-full w-full object-cover" />}
                 </div>
                 <div className="flex-1">
                   <div className="font-bold">
-                    {p.name}{" "}
-                    {!p.is_active && <span className="text-xs text-muted-foreground">(مخفي)</span>}
+                    {p.name} {!p.is_active && <span className="text-xs text-muted-foreground">(مخفي)</span>}
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    بيع {formatPrice(p.price)} · جملة {formatPrice(p.cost_price)} · ربح القطعة{" "}
-                    {formatPrice(margin)} · مخزون {p.stock}
+                    بيع {formatPrice(p.price)} · جملة {formatPrice(p.cost_price)} · ربح القطعة {formatPrice(margin)} ·
+                    مخزون {p.stock}
                   </div>
                 </div>
-                <button
-                  onClick={() => setEditing(p)}
-                  className="p-2 text-muted-foreground hover:text-foreground"
-                  aria-label="تعديل"
-                >
+                <button onClick={() => setEditing(p)} className="p-2 text-muted-foreground hover:text-foreground" aria-label="تعديل">
                   <Pencil className="h-4 w-4" />
                 </button>
-                <button
-                  onClick={() => remove(p)}
-                  className="p-2 text-muted-foreground hover:text-destructive"
-                  aria-label="حذف"
-                >
+                <button onClick={() => remove(p)} className="p-2 text-muted-foreground hover:text-destructive" aria-label="حذف">
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
@@ -520,9 +454,8 @@ function ProductEditor({ product, onDone }: { product: StoreProduct | null; onDo
     });
   }, [product]);
 
-  const set =
-    (k: keyof ProductForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-      setF((prev) => ({ ...prev, [k]: e.target.value }));
+  const set = (k: keyof ProductForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setF((prev) => ({ ...prev, [k]: e.target.value }));
 
   const upload = async (files: FileList | null) => {
     if (!files?.length) return;
@@ -534,9 +467,7 @@ function ProductEditor({ product, onDone }: { product: StoreProduct | null; onDo
         continue;
       }
       const path = `${crypto.randomUUID()}.${file.name.split(".").pop()?.toLowerCase() || "jpg"}`;
-      const { error } = await supabase.storage
-        .from("store-products")
-        .upload(path, file, { contentType: file.type });
+      const { error } = await supabase.storage.from("store-products").upload(path, file, { contentType: file.type });
       if (error) {
         toast.error("تعذّر رفع الصورة");
         continue;
@@ -587,18 +518,10 @@ function ProductEditor({ product, onDone }: { product: StoreProduct | null; onDo
   const margin = (Number(f.price) || 0) - (Number(f.cost_price) || 0);
 
   return (
-    <form
-      onSubmit={save}
-      className="max-w-3xl space-y-4 rounded-2xl border border-border bg-card p-5"
-    >
+    <form onSubmit={save} className="max-w-3xl space-y-4 rounded-2xl border border-border bg-card p-5">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-bold">{product ? "تعديل منتج" : "منتج جديد"}</h2>
-        <button
-          type="button"
-          onClick={onDone}
-          className="p-1 text-muted-foreground"
-          aria-label="إغلاق"
-        >
+        <button type="button" onClick={onDone} className="p-1 text-muted-foreground" aria-label="إغلاق">
           <X className="h-5 w-5" />
         </button>
       </div>
@@ -608,13 +531,7 @@ function ProductEditor({ product, onDone }: { product: StoreProduct | null; onDo
       </Labeled>
       <div className="grid gap-4 sm:grid-cols-2">
         <Labeled label="رابط المنتج (اختياري)">
-          <input
-            className={field}
-            dir="ltr"
-            value={f.slug}
-            onChange={set("slug")}
-            placeholder="r36s-console"
-          />
+          <input className={field} dir="ltr" value={f.slug} onChange={set("slug")} placeholder="r36s-console" />
         </Labeled>
         <Labeled label="التصنيف">
           <input className={field} value={f.category} onChange={set("category")} />
@@ -625,39 +542,19 @@ function ProductEditor({ product, onDone }: { product: StoreProduct | null; onDo
           <input className={field} inputMode="decimal" value={f.price} onChange={set("price")} />
         </Labeled>
         <Labeled label="السعر قبل الخصم (اختياري)">
-          <input
-            className={field}
-            inputMode="decimal"
-            value={f.compare_at_price}
-            onChange={set("compare_at_price")}
-          />
+          <input className={field} inputMode="decimal" value={f.compare_at_price} onChange={set("compare_at_price")} />
         </Labeled>
         <Labeled label="سعر الجملة من المورد">
-          <input
-            className={field}
-            inputMode="decimal"
-            value={f.cost_price}
-            onChange={set("cost_price")}
-          />
+          <input className={field} inputMode="decimal" value={f.cost_price} onChange={set("cost_price")} />
         </Labeled>
         <Labeled label="رسوم التوصيل على الزبون">
-          <input
-            className={field}
-            inputMode="decimal"
-            value={f.shipping_fee}
-            onChange={set("shipping_fee")}
-          />
+          <input className={field} inputMode="decimal" value={f.shipping_fee} onChange={set("shipping_fee")} />
         </Labeled>
         <Labeled label="المخزون">
           <input className={field} inputMode="numeric" value={f.stock} onChange={set("stock")} />
         </Labeled>
         <Labeled label="ترتيب الظهور">
-          <input
-            className={field}
-            inputMode="numeric"
-            value={f.sort_order}
-            onChange={set("sort_order")}
-          />
+          <input className={field} inputMode="numeric" value={f.sort_order} onChange={set("sort_order")} />
         </Labeled>
       </div>
       <p className={`text-sm font-bold ${margin >= 0 ? "text-success" : "text-destructive"}`}>
@@ -668,29 +565,17 @@ function ProductEditor({ product, onDone }: { product: StoreProduct | null; onDo
           <input className={field} value={f.supplier} onChange={set("supplier")} />
         </Labeled>
         <Labeled label="رمز المنتج عند المورد (SKU)">
-          <input
-            className={field}
-            dir="ltr"
-            value={f.supplier_sku}
-            onChange={set("supplier_sku")}
-          />
+          <input className={field} dir="ltr" value={f.supplier_sku} onChange={set("supplier_sku")} />
         </Labeled>
       </div>
       <Labeled label="الوصف">
-        <textarea
-          className={`${field} h-32 py-2`}
-          value={f.description}
-          onChange={set("description")}
-        />
+        <textarea className={`${field} h-32 py-2`} value={f.description} onChange={set("description")} />
       </Labeled>
 
       <Labeled label="الصور">
         <div className="flex flex-wrap gap-2">
           {f.images.map((src, i) => (
-            <div
-              key={src}
-              className="relative h-20 w-20 overflow-hidden rounded-lg border border-border"
-            >
+            <div key={src} className="relative h-20 w-20 overflow-hidden rounded-lg border border-border">
               <img src={src} alt="" className="h-full w-full object-cover" />
               <button
                 type="button"
@@ -705,13 +590,7 @@ function ProductEditor({ product, onDone }: { product: StoreProduct | null; onDo
           <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-border text-xs text-muted-foreground hover:border-accent">
             <ImagePlus className="h-5 w-5" />
             {uploading ? "رفع..." : "رفع"}
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              className="hidden"
-              onChange={(e) => upload(e.target.files)}
-            />
+            <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => upload(e.target.files)} />
           </label>
         </div>
         <div className="mt-2 flex gap-2">
@@ -736,20 +615,10 @@ function ProductEditor({ product, onDone }: { product: StoreProduct | null; onDo
         </div>
       </Labeled>
       <Labeled label="رابط فيديو المنتج (اختياري)">
-        <input
-          className={field}
-          dir="ltr"
-          value={f.video_url}
-          onChange={set("video_url")}
-          placeholder="https://..."
-        />
+        <input className={field} dir="ltr" value={f.video_url} onChange={set("video_url")} placeholder="https://..." />
       </Labeled>
       <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={f.is_active}
-          onChange={(e) => setF((p) => ({ ...p, is_active: e.target.checked }))}
-        />
+        <input type="checkbox" checked={f.is_active} onChange={(e) => setF((p) => ({ ...p, is_active: e.target.checked }))} />
         ظاهر في المتجر
       </label>
       <div className="flex gap-2">
