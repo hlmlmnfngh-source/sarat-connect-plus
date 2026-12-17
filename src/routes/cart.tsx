@@ -11,6 +11,7 @@ import {
   COUNTRIES,
   formatPrice,
   isValidPhone,
+  localPrice,
   orderErrorMessage,
   STORE_NAME,
   trackEvent,
@@ -46,12 +47,19 @@ function CartPage() {
   });
 
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
-  const subtotal = lines.reduce((s, l) => s + Number(byId.get(l.productId)?.price ?? l.price) * l.quantity, 0);
-  const shipping = lines.reduce((m, l) => Math.max(m, Number(byId.get(l.productId)?.shipping_fee ?? 0)), 0);
+  const subtotal = lines.reduce(
+    (s, l) => s + localPrice(byId.get(l.productId)?.price ?? l.price, country) * l.quantity,
+    0,
+  );
+  const shipping = lines.reduce(
+    (m, l) => Math.max(m, localPrice(byId.get(l.productId)?.shipping_fee ?? 0, country)),
+    0,
+  );
   const total = subtotal + shipping;
 
   useEffect(() => {
-    if (lines.length) trackEvent("InitiateCheckout", { value: total, currency: COUNTRIES[country].currency });
+    if (lines.length)
+      trackEvent("InitiateCheckout", { value: total, currency: COUNTRIES[country].currency });
     // only once when the page opens with items
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -59,7 +67,8 @@ function CartPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (form.name.trim().length < 2) return toast.error("اكتب اسمك الكامل");
-    if (!isValidPhone(form.phone, country)) return toast.error(`رقم الجوال غير صحيح، مثال: ${COUNTRIES[country].phoneHint}`);
+    if (!isValidPhone(form.phone, country))
+      return toast.error(`رقم الجوال غير صحيح، مثال: ${COUNTRIES[country].phoneHint}`);
     if (form.city.trim().length < 2) return toast.error("اكتب المدينة");
     if (form.address.trim().length < 5) return toast.error("اكتب العنوان بالتفصيل (الحي والشارع)");
 
@@ -114,7 +123,10 @@ function CartPage() {
               const live = byId.get(l.productId);
               const unavailable = live && (!live.is_active || live.stock < l.quantity);
               return (
-                <div key={l.productId} className="flex gap-3 rounded-2xl border border-border bg-card p-3">
+                <div
+                  key={l.productId}
+                  className="flex gap-3 rounded-2xl border border-border bg-card p-3"
+                >
                   <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-muted">
                     {l.image ? (
                       <img src={l.image} alt="" className="h-full w-full object-cover" />
@@ -125,18 +137,34 @@ function CartPage() {
                     )}
                   </div>
                   <div className="flex flex-1 flex-col">
-                    <Link to="/products/$slug" params={{ slug: l.slug }} className="line-clamp-2 text-sm font-bold">
+                    <Link
+                      to="/products/$slug"
+                      params={{ slug: l.slug }}
+                      className="line-clamp-2 text-sm font-bold"
+                    >
                       {l.name}
                     </Link>
-                    <span className="text-sm text-primary">{formatPrice(live?.price ?? l.price, country)}</span>
-                    {unavailable && <span className="text-xs text-destructive">الكمية غير متوفرة</span>}
+                    <span className="text-sm text-primary">
+                      {formatPrice(localPrice(live?.price ?? l.price, country), country)}
+                    </span>
+                    {unavailable && (
+                      <span className="text-xs text-destructive">الكمية غير متوفرة</span>
+                    )}
                     <div className="mt-auto flex items-center gap-2">
                       <div className="flex items-center rounded-lg border border-border">
-                        <button onClick={() => cart.setQuantity(l.productId, l.quantity + 1)} className="p-1.5" aria-label="زيادة">
+                        <button
+                          onClick={() => cart.setQuantity(l.productId, l.quantity + 1)}
+                          className="p-1.5"
+                          aria-label="زيادة"
+                        >
                           <Plus className="h-3.5 w-3.5" />
                         </button>
                         <span className="w-6 text-center text-sm font-bold">{l.quantity}</span>
-                        <button onClick={() => cart.setQuantity(l.productId, l.quantity - 1)} className="p-1.5" aria-label="تقليل">
+                        <button
+                          onClick={() => cart.setQuantity(l.productId, l.quantity - 1)}
+                          className="p-1.5"
+                          aria-label="تقليل"
+                        >
                           <Minus className="h-3.5 w-3.5" />
                         </button>
                       </div>
@@ -164,7 +192,9 @@ function CartPage() {
 
         <section className="lg:col-span-3 lg:order-1">
           <h1 className="mb-1 text-2xl font-extrabold">إتمام الطلب</h1>
-          <p className="mb-6 text-sm text-muted-foreground">ما في دفع الآن. بنتصل فيك نأكد الطلب، وبتدفع لما يوصلك.</p>
+          <p className="mb-6 text-sm text-muted-foreground">
+            ما في دفع الآن. بنتصل فيك نأكد الطلب، وبتدفع لما يوصلك.
+          </p>
           <form onSubmit={submit} className="space-y-4">
             <div className="grid grid-cols-2 gap-2">
               {(Object.keys(COUNTRIES) as Country[]).map((c) => (
@@ -178,7 +208,13 @@ function CartPage() {
                 </button>
               ))}
             </div>
-            <input className={field} placeholder="الاسم الكامل" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoComplete="name" />
+            <input
+              className={field}
+              placeholder="الاسم الكامل"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              autoComplete="name"
+            />
             <input
               className={field}
               placeholder={`رقم الجوال (${COUNTRIES[country].phoneHint})`}
@@ -188,14 +224,24 @@ function CartPage() {
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
               autoComplete="tel"
             />
-            <input className={field} placeholder="المدينة" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+            <input
+              className={field}
+              placeholder="المدينة"
+              value={form.city}
+              onChange={(e) => setForm({ ...form, city: e.target.value })}
+            />
             <textarea
               className={`${field} h-24 py-2`}
               placeholder="العنوان بالتفصيل (الحي، الشارع، رقم المبنى)"
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
             />
-            <input className={field} placeholder="ملاحظات (اختياري)" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+            <input
+              className={field}
+              placeholder="ملاحظات (اختياري)"
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+            />
             <Button type="submit" variant="hero" size="lg" className="w-full" disabled={submitting}>
               {submitting ? "جاري إرسال الطلب..." : `تأكيد الطلب — ${formatPrice(total, country)}`}
             </Button>

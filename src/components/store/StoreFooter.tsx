@@ -57,7 +57,9 @@ export function StoreFooter() {
       </div>
       <div className="border-t border-white/10">
         <div className="container mx-auto px-4 py-5 text-center text-sm text-primary-foreground/60 lg:px-6">
-          <p>© {new Date().getFullYear()} {STORE_NAME}. جميع الحقوق محفوظة</p>
+          <p>
+            © {new Date().getFullYear()} {STORE_NAME}. جميع الحقوق محفوظة
+          </p>
         </div>
       </div>
     </footer>

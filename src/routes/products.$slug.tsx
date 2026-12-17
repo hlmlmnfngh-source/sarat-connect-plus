@@ -101,14 +101,21 @@ function ProductPage() {
             </div>
           )}
           {product.video_url && (
-            <video src={product.video_url} controls playsInline className="mt-4 w-full rounded-2xl bg-black" />
+            <video
+              src={product.video_url}
+              controls
+              playsInline
+              className="mt-4 w-full rounded-2xl bg-black"
+            />
           )}
         </div>
 
         <div>
           <h1 className="text-2xl font-extrabold text-foreground md:text-3xl">{product.name}</h1>
           <div className="mt-4 flex items-baseline gap-3">
-            <span className="text-3xl font-extrabold text-primary">{formatPrice(product.price)}</span>
+            <span className="text-3xl font-extrabold text-primary">
+              {formatPrice(product.price)}
+            </span>
             {off > 0 && (
               <>
                 <span className="text-lg text-muted-foreground line-through">
@@ -145,7 +152,11 @@ function ProductPage() {
                   <Plus className="h-4 w-4" />
                 </button>
                 <span className="w-8 text-center font-bold">{qty}</span>
-                <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="p-2.5" aria-label="تقليل">
+                <button
+                  onClick={() => setQty((q) => Math.max(1, q - 1))}
+                  className="p-2.5"
+                  aria-label="تقليل"
+                >
                   <Minus className="h-4 w-4" />
                 </button>
               </div>
@@ -153,7 +164,13 @@ function ProductPage() {
           )}
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Button variant="hero" size="lg" className="flex-1" disabled={soldOut} onClick={() => addToCart(true)}>
+            <Button
+              variant="hero"
+              size="lg"
+              className="flex-1"
+              disabled={soldOut}
+              onClick={() => addToCart(true)}
+            >
               {soldOut ? "نفدت الكمية" : "اطلب الآن — الدفع عند الاستلام"}
             </Button>
             {!soldOut && (
@@ -167,7 +184,9 @@ function ProductPage() {
           {product.description && (
             <div className="mt-8">
               <h2 className="mb-3 text-lg font-bold">تفاصيل المنتج</h2>
-              <p className="whitespace-pre-line leading-8 text-foreground/80">{product.description}</p>
+              <p className="whitespace-pre-line leading-8 text-foreground/80">
+                {product.description}
+              </p>
             </div>
           )}
         </div>

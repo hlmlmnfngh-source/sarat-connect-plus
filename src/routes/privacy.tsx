@@ -1,27 +1,43 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell, PageHero } from "@/components/site/PageShell";
+import { STORE_NAME } from "@/lib/store";
 
 export const Route = createFileRoute("/privacy")({
-  head: () => ({ meta: [{ title: "سياسة الخصوصية — سرعات" }, { name: "description", content: "كيف نجمع ونستخدم ونحمي بياناتك." }] }),
-  component: () => (
+  head: () => ({ meta: [{ title: `سياسة الخصوصية — ${STORE_NAME}` }] }),
+  component: PrivacyPage,
+});
+
+function PrivacyPage() {
+  const sections = [
+    {
+      t: "شو بنجمع",
+      d: "اسمك، رقم جوالك، دولتك، مدينتك وعنوانك، والمنتجات اللي طلبتها. ما بنطلب منك أي بيانات بطاقة بنكية.",
+    },
+    {
+      t: "ليش بنجمعها",
+      d: "عشان نأكد طلبك ونوصله. بنشارك اسمك وجوالك وعنوانك بس مع المورد وشركة الشحن اللي بتوصل الطلب.",
+    },
+    {
+      t: "الإعلانات",
+      d: "ممكن نستخدم أدوات قياس من ميتا وتيك توك وسناب شات لنعرف أداء إعلاناتنا. هالأدوات بتستخدم ملفات تعريف الارتباط (كوكيز).",
+    },
+    {
+      t: "مدة الحفظ",
+      d: "بنحفظ بيانات الطلب للمدة اللازمة لخدمة ما بعد البيع والسجلات المحاسبية.",
+    },
+    { t: "حقوقك", d: "تقدر تطلب نسخة من بياناتك أو حذفها من صفحة تواصل معنا." },
+  ];
+  return (
     <PageShell>
-      <PageHero title="سياسة الخصوصية" subtitle="خصوصيتك أولوية قصوى لدينا" />
-      <section className="container mx-auto max-w-3xl space-y-4 px-4 py-14 lg:px-6">
-        {items.map((s) => (
-          <div key={s.h} className="rounded-xl border border-border bg-card p-6">
-            <h2 className="mb-3 text-xl font-extrabold text-primary">{s.h}</h2>
-            <p className="text-sm leading-relaxed text-muted-foreground">{s.p}</p>
+      <PageHero title="سياسة الخصوصية" />
+      <section className="container mx-auto max-w-3xl space-y-4 px-4 py-12 lg:px-6">
+        {sections.map((s) => (
+          <div key={s.t} className="rounded-2xl border border-border bg-card p-5">
+            <h2 className="font-bold">{s.t}</h2>
+            <p className="mt-2 leading-7 text-foreground/80">{s.d}</p>
           </div>
         ))}
       </section>
     </PageShell>
-  ),
-});
-
-const items = [
-  { h: "البيانات التي نجمعها", p: "نجمع البيانات التي تقدمها عند التسجيل (الاسم، البريد، الصورة) وبيانات الاستخدام التقنية." },
-  { h: "كيف نستخدم البيانات", p: "لتحسين تجربتك، معالجة الطلبات، إرسال الإشعارات، والتحليلات الداخلية فقط." },
-  { h: "مشاركة البيانات", p: "لا نبيع بياناتك. نشاركها فقط مع مزودي الخدمة الضروريين (Stripe للمدفوعات)." },
-  { h: "الأمان", p: "نستخدم تشفير TLS وسياسات RLS على قاعدة البيانات لضمان أن كل مستخدم يرى بياناته فقط." },
-  { h: "حقوقك", p: "يمكنك طلب الاطلاع على بياناتك، تعديلها، أو حذف حسابك بشكل نهائي عبر مركز الدعم." },
-];
+  );
+}

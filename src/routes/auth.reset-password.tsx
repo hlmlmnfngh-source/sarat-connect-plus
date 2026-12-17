@@ -11,7 +11,10 @@ export const Route = createFileRoute("/auth/reset-password")({
   head: () => ({
     meta: [
       { title: "تعيين كلمة مرور جديدة — سرعات" },
-      { name: "description", content: "اختر كلمة مرور جديدة لحسابك على منصة سرعات وأكمل عملية الاستعادة." },
+      {
+        name: "description",
+        content: "اختر كلمة مرور جديدة لحسابك على منصة سرعات وأكمل عملية الاستعادة.",
+      },
       { property: "og:title", content: "تعيين كلمة مرور جديدة — سرعات" },
       { property: "og:description", content: "أكمل استعادة حسابك بتعيين كلمة مرور جديدة." },
       { property: "og:type", content: "website" },
@@ -71,12 +74,27 @@ function ResetPasswordPage() {
             <Label htmlFor="pw">كلمة المرور الجديدة</Label>
             <div className="relative">
               <Lock className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input id="pw" dir="ltr" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="pr-9" />
+              <Input
+                id="pw"
+                dir="ltr"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="pr-9"
+              />
             </div>
           </div>
           <div className="space-y-2">
             <Label htmlFor="pw2">تأكيد كلمة المرور</Label>
-            <Input id="pw2" dir="ltr" type="password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+            <Input
+              id="pw2"
+              dir="ltr"
+              type="password"
+              required
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+            />
           </div>
           <Button type="submit" className="w-full" disabled={busy || !ready}>
             {busy ? "جارٍ الحفظ..." : "حفظ كلمة المرور"}

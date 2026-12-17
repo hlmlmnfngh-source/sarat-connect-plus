@@ -1,5 +1,122 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "tanstack-start",
-  "installCommand": "bun install"
+  "installCommand": "bun install",
+  "redirects": [
+    {
+      "source": "/services",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/services/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/projects",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/projects/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/wallet",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/verification",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/settings",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/help",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/pricing",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/orders",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/messages",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/favorites",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/search",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/notifications",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/seller/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/profile/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/security",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/fast-services",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/categories/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/payment/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/admin/verification",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/auth/verify-email",
+      "destination": "/",
+      "permanent": false
+    }
+  ]
 }

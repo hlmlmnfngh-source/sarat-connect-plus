@@ -11,9 +11,15 @@ export const Route = createFileRoute("/auth/forgot-password")({
   head: () => ({
     meta: [
       { title: "استعادة كلمة المرور — سرعات" },
-      { name: "description", content: "أدخل بريدك الإلكتروني لإرسال رابط إعادة تعيين كلمة المرور لحسابك في سرعات." },
+      {
+        name: "description",
+        content: "أدخل بريدك الإلكتروني لإرسال رابط إعادة تعيين كلمة المرور لحسابك في سرعات.",
+      },
       { property: "og:title", content: "استعادة كلمة المرور — سرعات" },
-      { property: "og:description", content: "أرسل رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني." },
+      {
+        property: "og:description",
+        content: "أرسل رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -54,7 +60,8 @@ function ForgotPasswordPage() {
         {sent ? (
           <div className="space-y-4 text-center">
             <p className="text-sm text-foreground/80">
-              تحقّق من بريدك <strong dir="ltr">{email}</strong> واضغط على الرابط لإتمام إعادة التعيين.
+              تحقّق من بريدك <strong dir="ltr">{email}</strong> واضغط على الرابط لإتمام إعادة
+              التعيين.
             </p>
             <Button asChild variant="outline" className="w-full">
               <Link to="/auth">العودة لتسجيل الدخول</Link>
@@ -66,7 +73,15 @@ function ForgotPasswordPage() {
               <Label htmlFor="email">البريد الإلكتروني</Label>
               <div className="relative">
                 <Mail className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input id="email" dir="ltr" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="pr-9" />
+                <Input
+                  id="email"
+                  dir="ltr"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="pr-9"
+                />
               </div>
             </div>
             <Button type="submit" className="w-full" disabled={busy}>
