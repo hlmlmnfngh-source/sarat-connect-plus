@@ -816,6 +816,133 @@ export type Database = {
           },
         ]
       }
+      store_orders: {
+        Row: {
+          address: string
+          admin_note: string | null
+          city: string
+          cost_total: number
+          country: string
+          created_at: string
+          currency: string
+          customer_name: string
+          id: string
+          items: Json
+          notes: string | null
+          order_number: number
+          owner_notified_at: string | null
+          phone: string
+          shipping_total: number
+          status: string
+          subtotal: number
+          total: number
+          updated_at: string
+        }
+        Insert: {
+          address: string
+          admin_note?: string | null
+          city: string
+          cost_total?: number
+          country: string
+          created_at?: string
+          currency?: string
+          customer_name: string
+          id?: string
+          items: Json
+          notes?: string | null
+          owner_notified_at?: string | null
+          phone: string
+          shipping_total?: number
+          status?: string
+          subtotal: number
+          total: number
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          admin_note?: string | null
+          city?: string
+          cost_total?: number
+          country?: string
+          created_at?: string
+          currency?: string
+          customer_name?: string
+          id?: string
+          items?: Json
+          notes?: string | null
+          owner_notified_at?: string | null
+          phone?: string
+          shipping_total?: number
+          status?: string
+          subtotal?: number
+          total?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      store_products: {
+        Row: {
+          category: string
+          compare_at_price: number | null
+          cost_price: number
+          created_at: string
+          description: string
+          id: string
+          images: string[]
+          is_active: boolean
+          name: string
+          price: number
+          shipping_fee: number
+          slug: string
+          sort_order: number
+          stock: number
+          supplier: string
+          supplier_sku: string | null
+          updated_at: string
+          video_url: string | null
+        }
+        Insert: {
+          category?: string
+          compare_at_price?: number | null
+          cost_price?: number
+          created_at?: string
+          description?: string
+          id?: string
+          images?: string[]
+          is_active?: boolean
+          name: string
+          price: number
+          shipping_fee?: number
+          slug: string
+          sort_order?: number
+          stock?: number
+          supplier?: string
+          supplier_sku?: string | null
+          updated_at?: string
+          video_url?: string | null
+        }
+        Update: {
+          category?: string
+          compare_at_price?: number | null
+          cost_price?: number
+          created_at?: string
+          description?: string
+          id?: string
+          images?: string[]
+          is_active?: boolean
+          name?: string
+          price?: number
+          shipping_fee?: number
+          slug?: string
+          sort_order?: number
+          stock?: number
+          supplier?: string
+          supplier_sku?: string | null
+          updated_at?: string
+          video_url?: string | null
+        }
+        Relationships: []
+      }
       stripe_events: {
         Row: {
           id: string
@@ -1019,6 +1146,36 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      track_store_order: {
+        Args: { p_order_number: number; p_phone: string }
+        Returns: {
+          created_at: string
+          currency: string
+          order_number: number
+          status: string
+          total: number
+        }[]
+      }
+      admin_store_products: {
+        Args: never
+        Returns: Database["public"]["Tables"]["store_products"]["Row"][]
+      }
+      place_store_order: {
+        Args: {
+          p_address: string
+          p_city: string
+          p_country: string
+          p_customer_name: string
+          p_items: Json
+          p_notes: string | null
+          p_phone: string
+        }
+        Returns: {
+          order_id: string
+          order_number: number
+          total: number
+        }[]
+      }
       complete_order_and_release: {
         Args: { p_order_id: string }
         Returns: Json
