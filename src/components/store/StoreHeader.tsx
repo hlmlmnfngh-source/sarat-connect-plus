@@ -54,7 +54,7 @@ export function StoreHeader() {
             <Link
               key={l.to}
               to={l.to}
-              className="rounded-md px-3 py-2 text-foreground/80 hover:text-foreground"
+              className="whitespace-nowrap rounded-md px-2.5 py-2 text-foreground/80 hover:text-foreground"
             >
               {l.label}
             </Link>
