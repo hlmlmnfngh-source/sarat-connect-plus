@@ -1,13 +1,52 @@
 import { useSyncExternalStore } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 
 export type StoreProduct = Tables<"store_products">;
 
 /** Columns visitors can read: the cost and supplier fields are owner-only. */
 export const PUBLIC_PRODUCT_COLUMNS =
-  "id,slug,name,description,category,images,video_url,price,compare_at_price,shipping_fee,stock,is_active,sort_order,created_at,updated_at";
+  "id,slug,name,description,category,category_id,images,video_url,price,compare_at_price,shipping_fee,stock,is_active,sort_order,created_at,updated_at";
 export type PublicStoreProduct = Omit<StoreProduct, "cost_price" | "supplier" | "supplier_sku">;
 export type StoreOrder = Tables<"store_orders">;
+export type StoreCategory = Tables<"store_categories">;
+
+export interface CategoryNode extends StoreCategory {
+  children: StoreCategory[];
+}
+
+/** Active categories as a tree (top level, each with its subcategories). */
+export function buildCategoryTree(all: StoreCategory[]): CategoryNode[] {
+  const byOrder = (a: StoreCategory, b: StoreCategory) =>
+    a.sort_order - b.sort_order || a.name.localeCompare(b.name, "ar");
+  return all
+    .filter((c) => !c.parent_id)
+    .sort(byOrder)
+    .map((c) => ({ ...c, children: all.filter((x) => x.parent_id === c.id).sort(byOrder) }));
+}
+
+/** A category's id plus the ids of its subcategories, for filtering products. */
+export function categoryIdsWithChildren(all: StoreCategory[], id: string) {
+  return [id, ...all.filter((c) => c.parent_id === id).map((c) => c.id)];
+}
+
+export function useStoreCategories() {
+  return useQuery({
+    queryKey: ["store-categories"],
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("store_categories")
+        .select("*")
+        .eq("is_active", true)
+        .order("sort_order")
+        .order("name");
+      if (error) throw error;
+      return data;
+    },
+  });
+}
 
 export const STORE_NAME = import.meta.env.VITE_STORE_NAME || "سرعات";
 /** WhatsApp number in international format without "+", e.g. 9665XXXXXXXX. */

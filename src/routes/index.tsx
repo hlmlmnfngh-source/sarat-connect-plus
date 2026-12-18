@@ -1,15 +1,26 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { Banknote, PackageCheck, RotateCcw, Truck } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
-import { ProductCard } from "@/components/store/ProductCard";
+import { CategoryGrid } from "@/components/store/CategoryGrid";
+import { ProductGrid } from "@/components/store/ProductGrid";
 import { supabase } from "@/integrations/supabase/client";
-import { PUBLIC_PRODUCT_COLUMNS, STORE_NAME } from "@/lib/store";
+import {
+  buildCategoryTree,
+  PUBLIC_PRODUCT_COLUMNS,
+  STORE_NAME,
+  useStoreCategories,
+} from "@/lib/store";
 
 export const Route = createFileRoute("/")({
+  // Old links (/?category=...) now open the category page.
   validateSearch: (s: Record<string, unknown>): { category?: string } =>
     typeof s.category === "string" && s.category ? { category: s.category } : {},
+  beforeLoad: ({ search }) => {
+    if (search.category)
+      throw redirect({ to: "/categories/$category", params: { category: search.category } });
+  },
   head: () => ({
     meta: [
       { title: `${STORE_NAME} — تسوق بالدفع عند الاستلام` },
@@ -24,10 +35,8 @@ export const Route = createFileRoute("/")({
 });
 
 function StoreHome() {
-  const { category = null } = Route.useSearch();
-  const navigate = useNavigate({ from: "/" });
-  const setCategory = (c: string | null) =>
-    navigate({ search: c ? { category: c } : {}, replace: true, resetScroll: false });
+  const { data: allCategories = [] } = useStoreCategories();
+  const topCategories = useMemo(() => buildCategoryTree(allCategories), [allCategories]);
   const {
     data: products = [],
     isLoading,
@@ -45,12 +54,6 @@ function StoreHome() {
       return data;
     },
   });
-
-  const categories = useMemo(
-    () => Array.from(new Set(products.map((p) => p.category))),
-    [products],
-  );
-  const shown = category ? products.filter((p) => p.category === category) : products;
 
   const perks = [
     { I: Banknote, t: "الدفع عند الاستلام", d: "ادفع نقداً لما يوصلك الطلب" },
@@ -92,66 +95,22 @@ function StoreHome() {
         </div>
       </section>
 
-      <section id="products" className="container mx-auto px-4 py-10 lg:px-6">
-        {categories.length > 1 && (
-          <div className="mb-6 flex flex-wrap gap-2">
-            <CategoryChip active={!category} onClick={() => setCategory(null)} label="الكل" />
-            {categories.map((c) => (
-              <CategoryChip
-                key={c}
-                active={category === c}
-                onClick={() => setCategory(c)}
-                label={c}
-              />
-            ))}
+      {topCategories.length > 0 && (
+        <section className="container mx-auto px-4 pt-10 lg:px-6">
+          <div className="mb-4 flex items-baseline justify-between">
+            <h2 className="text-xl font-extrabold">تسوّق حسب التصنيف</h2>
+            <Link to="/categories" className="text-sm font-bold text-accent">
+              كل التصنيفات
+            </Link>
           </div>
-        )}
+          <CategoryGrid categories={topCategories} />
+        </section>
+      )}
 
-        {isLoading ? (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-muted" />
-            ))}
-          </div>
-        ) : error ? (
-          <p className="py-16 text-center text-muted-foreground">
-            تعذّر تحميل المنتجات، حدّث الصفحة.
-          </p>
-        ) : shown.length === 0 ? (
-          <p className="py-16 text-center text-muted-foreground">
-            لا توجد منتجات حالياً، تابعنا قريباً.
-          </p>
-        ) : (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {shown.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        )}
+      <section id="products" className="container mx-auto px-4 py-10 lg:px-6">
+        <h2 className="mb-4 text-xl font-extrabold">كل المنتجات</h2>
+        <ProductGrid products={products} isLoading={isLoading} error={error} />
       </section>
     </PageShell>
-  );
-}
-
-function CategoryChip({
-  active,
-  onClick,
-  label,
-}: {
-  active: boolean;
-  onClick: () => void;
-  label: string;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={
-        active
-          ? "rounded-full bg-primary px-4 py-1.5 text-sm font-bold text-primary-foreground"
-          : "rounded-full border border-border px-4 py-1.5 text-sm font-medium text-foreground/80 hover:bg-muted"
-      }
-    >
-      {label}
-    </button>
   );
 }

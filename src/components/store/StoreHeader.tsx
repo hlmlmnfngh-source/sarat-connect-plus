@@ -1,15 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import { Menu, ShoppingBag, Sparkles, LayoutDashboard } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
-import { STORE_NAME, useCart } from "@/lib/store";
+import { buildCategoryTree, STORE_NAME, useCart, useStoreCategories } from "@/lib/store";
 
 export function StoreHeader() {
   const [open, setOpen] = useState(false);
   const { count } = useCart();
   const { user } = useAuth();
   const [isAdmin, setIsAdmin] = useState(false);
+  const { data: allCategories = [] } = useStoreCategories();
+  const topCategories = useMemo(() => buildCategoryTree(allCategories), [allCategories]);
 
   useEffect(() => {
     if (!user) {
@@ -27,6 +29,7 @@ export function StoreHeader() {
 
   const links = [
     { to: "/", label: "الرئيسية" },
+    { to: "/categories", label: "التصنيفات" },
     { to: "/track", label: "تتبع طلبك" },
     { to: "/shipping", label: "الشحن والتوصيل" },
     { to: "/returns", label: "الاسترجاع" },
@@ -89,6 +92,29 @@ export function StoreHeader() {
           </button>
         </div>
       </div>
+
+      {topCategories.length > 0 && (
+        <nav aria-label="التصنيفات" className="border-t border-border/60 bg-card/60">
+          <div className="container mx-auto flex gap-1 overflow-x-auto px-4 py-1.5 text-sm lg:px-6 [scrollbar-width:none]">
+            {topCategories.map((c) => (
+              <Link
+                key={c.id}
+                to="/categories/$category"
+                params={{ category: c.slug }}
+                className="shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-foreground/80 hover:bg-muted hover:text-foreground"
+                activeProps={{ className: "bg-accent-soft font-bold text-accent" }}
+              >
+                {c.icon && (
+                  <span className="ml-1" aria-hidden="true">
+                    {c.icon}
+                  </span>
+                )}
+                {c.name}
+              </Link>
+            ))}
+          </div>
+        </nav>
+      )}
 
       {open && (
         <div className="border-t border-border bg-card px-4 py-3 md:hidden">

@@ -38,9 +38,13 @@ export function ProductCard({ product }: { product: PublicStoreProduct }) {
       <div className="flex flex-1 flex-col gap-1.5 p-3">
         <h3 className="line-clamp-2 text-sm font-bold text-foreground">{product.name}</h3>
         <div className="mt-auto flex items-baseline gap-2">
-          <span className="text-base font-extrabold text-primary">{formatPrice(product.price)}</span>
+          <span className="text-base font-extrabold text-primary">
+            {formatPrice(product.price)}
+          </span>
           {off > 0 && (
-            <span className="text-xs text-muted-foreground line-through">{formatPrice(product.compare_at_price)}</span>
+            <span className="text-xs text-muted-foreground line-through">
+              {formatPrice(product.compare_at_price)}
+            </span>
           )}
         </div>
       </div>
