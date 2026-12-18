@@ -816,6 +816,53 @@ export type Database = {
           },
         ]
       }
+      store_categories: {
+        Row: {
+          created_at: string
+          icon: string | null
+          id: string
+          image_url: string | null
+          is_active: boolean
+          name: string
+          parent_id: string | null
+          slug: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          icon?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean
+          name: string
+          parent_id?: string | null
+          slug: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          icon?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean
+          name?: string
+          parent_id?: string | null
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_categories_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "store_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       store_orders: {
         Row: {
           address: string
@@ -883,6 +930,7 @@ export type Database = {
       store_products: {
         Row: {
           category: string
+          category_id: string | null
           compare_at_price: number | null
           cost_price: number
           created_at: string
@@ -903,6 +951,7 @@ export type Database = {
         }
         Insert: {
           category?: string
+          category_id?: string | null
           compare_at_price?: number | null
           cost_price?: number
           created_at?: string
@@ -923,6 +972,7 @@ export type Database = {
         }
         Update: {
           category?: string
+          category_id?: string | null
           compare_at_price?: number | null
           cost_price?: number
           created_at?: string
