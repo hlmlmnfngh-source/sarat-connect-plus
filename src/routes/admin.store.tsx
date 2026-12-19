@@ -259,6 +259,70 @@ function OrdersTab() {
     URL.revokeObjectURL(a.href);
   };
 
+  /** CSV in the exact column layout of Zambeel's manual order upload template. */
+  const exportZambeel = () => {
+    const rows = shown.filter((o) => ["new", "confirmed"].includes(o.status));
+    if (!rows.length) return toast.error("لا توجد طلبات جديدة أو مؤكدة للتصدير");
+    const header = [
+      "رقم مرجع الطلب",
+      "اسم العميل",
+      "العنوان",
+      "مدينة التوصيل",
+      "دولة التوصيل",
+      "رقم هاتف العميل",
+      "رمز المنتج (SKU)",
+      "الكمية",
+      "السعر",
+      "رسوم الشحن",
+      "الخصم",
+      "المبلغ الإجمالي",
+      "طريقة الدفع",
+      "اسم المنتج على موقعك",
+    ];
+    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const intlPhone = (phone: string, country: string) => {
+      const digits = phone.replace(/\D/g, "").replace(/^00/, "");
+      const cc = country === "AE" ? "971" : "966";
+      if (digits.startsWith(cc)) return digits;
+      return cc + digits.replace(/^0/, "");
+    };
+    const lines: string[] = [];
+    for (const o of rows) {
+      const items = (o.items as unknown as OrderLine[]) ?? [];
+      items.forEach((i, idx) => {
+        lines.push(
+          [
+            o.order_number,
+            o.customer_name,
+            o.address,
+            o.city,
+            o.country === "AE" ? "United Arab Emirates" : "Saudi Arabia",
+            intlPhone(o.phone, o.country),
+            i.supplier_sku ?? "",
+            i.quantity,
+            i.unit_price,
+            idx === 0 ? o.shipping_total : 0,
+            0,
+            // the order total is written once, on the order's first line
+            idx === 0 ? o.total : 0,
+            "COD",
+            i.name,
+          ]
+            .map(esc)
+            .join(","),
+        );
+      });
+    }
+    const blob = new Blob(["\uFEFF" + [header.map(esc).join(","), ...lines].join("\n")], {
+      type: "text/csv;charset=utf-8",
+    });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `zambeel-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
   return (
     <div>
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-5">
@@ -285,6 +349,10 @@ function OrdersTab() {
         <Button variant="outline" onClick={exportCsv}>
           <Download className="h-4 w-4" />
           تصدير الطلبات الجديدة والمؤكدة (CSV) للمورد
+        </Button>
+        <Button variant="outline" onClick={exportZambeel}>
+          <Download className="h-4 w-4" />
+          تصدير بصيغة زنبيل (CSV)
         </Button>
       </div>
 
