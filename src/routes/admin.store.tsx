@@ -916,6 +916,23 @@ function ProductEditor({ product, onDone }: { product: StoreProduct | null; onDo
     setF((prev) => ({ ...prev, images: [...prev.images, ...urls] }));
   };
 
+  const uploadVideo = async (file: File | undefined) => {
+    if (!file) return;
+    if (!/^video\/(mp4|webm|quicktime)$/.test(file.type) || file.size > 50 * 1024 * 1024) {
+      return toast.error("فيديو mp4 أو webm وحجمه أقل من 50 ميغا");
+    }
+    setUploading(true);
+    const path = `${crypto.randomUUID()}.${file.name.split(".").pop()?.toLowerCase() || "mp4"}`;
+    const { error } = await supabase.storage
+      .from("store-products")
+      .upload(path, file, { contentType: file.type });
+    setUploading(false);
+    if (error) return toast.error("تعذّر رفع الفيديو");
+    const url = supabase.storage.from("store-products").getPublicUrl(path).data.publicUrl;
+    setF((prev) => ({ ...prev, video_url: url }));
+    toast.success("تم رفع الفيديو");
+  };
+
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     const price = Number(f.price);
@@ -1121,7 +1138,14 @@ function ProductEditor({ product, onDone }: { product: StoreProduct | null; onDo
           </Button>
         </div>
       </Labeled>
-      <Labeled label="رابط فيديو المنتج (اختياري)">
+      <Labeled label="فيديو المنتج (بيظهر بدل الصور)">
+        <input
+          type="file"
+          accept="video/mp4,video/webm,video/quicktime"
+          className="mb-2 block w-full text-sm"
+          disabled={uploading}
+          onChange={(e) => uploadVideo(e.target.files?.[0])}
+        />
         <input
           className={field}
           dir="ltr"
