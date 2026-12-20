@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { MessageCircle, Sparkles } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { STORE_NAME, STORE_WHATSAPP } from "@/lib/store";
 
 export function StoreFooter() {
@@ -18,8 +18,14 @@ export function StoreFooter() {
       <div className="container mx-auto grid gap-10 px-4 py-12 md:grid-cols-3 lg:px-6">
         <div>
           <div className="mb-4 flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-accent shadow-glow">
-              <Sparkles className="h-5 w-5 text-accent-foreground" />
+            <div className="flex h-10 items-center rounded-xl bg-white px-2">
+              <img
+                src="/logo-mark.png"
+                alt={STORE_NAME}
+                className="h-7 w-auto"
+                width={48}
+                height={28}
+              />
             </div>
             <span className="text-2xl font-extrabold">{STORE_NAME}</span>
           </div>

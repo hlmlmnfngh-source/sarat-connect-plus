@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, ShoppingBag, Sparkles, LayoutDashboard } from "lucide-react";
+import { Menu, ShoppingBag, LayoutDashboard } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -43,9 +43,13 @@ export function StoreHeader() {
       </div>
       <div className="container mx-auto flex h-16 items-center gap-4 px-4 lg:px-6">
         <Link to="/" className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-accent shadow-glow">
-            <Sparkles className="h-5 w-5 text-accent-foreground" />
-          </div>
+          <img
+            src="/logo-mark.png"
+            alt={STORE_NAME}
+            className="h-9 w-auto"
+            width={64}
+            height={38}
+          />
           <span className="text-2xl font-extrabold tracking-tight text-primary">{STORE_NAME}</span>
         </Link>
 
