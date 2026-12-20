@@ -12,18 +12,7 @@ export function ProductCard({ product }: { product: PublicStoreProduct }) {
       className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-soft transition hover:-translate-y-0.5 hover:shadow-elevated"
     >
       <div className="relative aspect-square overflow-hidden bg-muted">
-        {product.video_url ? (
-          <video
-            src={product.video_url}
-            poster={image}
-            muted
-            loop
-            autoPlay
-            playsInline
-            preload="metadata"
-            className="h-full w-full object-cover"
-          />
-        ) : image ? (
+        {image ? (
           <img
             src={image}
             alt={product.name}
