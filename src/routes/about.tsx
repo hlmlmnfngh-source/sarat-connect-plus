@@ -9,7 +9,7 @@ export const Route = createFileRoute("/about")({
       { title: `من نحن — ${STORE_NAME}` },
       {
         name: "description",
-        content: `${STORE_NAME} متجر إلكتروني بالدفع عند الاستلام في السعودية والإمارات.`,
+        content: `${STORE_NAME} متجر إلكتروني بالدفع عند الاستلام في الإمارات.`,
       },
     ],
   }),
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/about")({
 
 const points = [
   { I: Banknote, t: "الدفع عند الاستلام", d: "ما بتدفع إشي قبل ما يوصلك الطلب وتشوفه." },
-  { I: Truck, t: "توصيل لباب البيت", d: "نوصل لكل مدن السعودية والإمارات." },
+  { I: Truck, t: "توصيل لباب البيت", d: "نوصل لكل مدن الإمارات." },
   { I: PackageCheck, t: "منتجات مختارة", d: "نختار المنتجات ونفحصها قبل الشحن." },
   { I: RotateCcw, t: "استرجاع واضح", d: "تقدر ترجع أو تستبدل حسب سياسة الاسترجاع." },
 ];

@@ -6,7 +6,15 @@ import { toast } from "sonner";
 import { PageShell } from "@/components/site/PageShell";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { cart, discountPercent, formatPrice, PUBLIC_PRODUCT_COLUMNS, STORE_NAME, trackEvent } from "@/lib/store";
+import {
+  cart,
+  discountPercent,
+  displayPrice,
+  localPrice,
+  PUBLIC_PRODUCT_COLUMNS,
+  STORE_NAME,
+  trackEvent,
+} from "@/lib/store";
 
 export const Route = createFileRoute("/products/$slug")({
   head: () => ({ meta: [{ title: `منتج — ${STORE_NAME}` }] }),
@@ -66,7 +74,7 @@ function ProductPage() {
 
   const addToCart = (goCheckout: boolean) => {
     cart.add(product, qty);
-    trackEvent("AddToCart", { value: Number(product.price) * qty, currency: "SAR" });
+    trackEvent("AddToCart", { value: localPrice(product.price, "AE") * qty, currency: "AED" });
     if (goCheckout) {
       navigate({ to: "/cart" });
     } else {
@@ -101,18 +109,25 @@ function ProductPage() {
             </div>
           )}
           {product.video_url && (
-            <video src={product.video_url} controls playsInline className="mt-4 w-full rounded-2xl bg-black" />
+            <video
+              src={product.video_url}
+              controls
+              playsInline
+              className="mt-4 w-full rounded-2xl bg-black"
+            />
           )}
         </div>
 
         <div>
           <h1 className="text-2xl font-extrabold text-foreground md:text-3xl">{product.name}</h1>
           <div className="mt-4 flex items-baseline gap-3">
-            <span className="text-3xl font-extrabold text-primary">{formatPrice(product.price)}</span>
+            <span className="text-3xl font-extrabold text-primary">
+              {displayPrice(product.price)}
+            </span>
             {off > 0 && (
               <>
                 <span className="text-lg text-muted-foreground line-through">
-                  {formatPrice(product.compare_at_price)}
+                  {displayPrice(product.compare_at_price)}
                 </span>
                 <span className="rounded-full bg-destructive px-2.5 py-1 text-xs font-bold text-destructive-foreground">
                   خصم {off}%
@@ -128,7 +143,7 @@ function ProductPage() {
             <div className="flex items-center gap-2">
               <Truck className="h-4 w-4 text-accent" />
               {Number(product.shipping_fee) > 0
-                ? `التوصيل ${formatPrice(product.shipping_fee)} · من يوم لـ 3 أيام عمل`
+                ? `التوصيل ${displayPrice(product.shipping_fee)} · من يوم لـ 3 أيام عمل`
                 : "توصيل مجاني · من يوم لـ 3 أيام عمل"}
             </div>
           </div>
@@ -145,7 +160,11 @@ function ProductPage() {
                   <Plus className="h-4 w-4" />
                 </button>
                 <span className="w-8 text-center font-bold">{qty}</span>
-                <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="p-2.5" aria-label="تقليل">
+                <button
+                  onClick={() => setQty((q) => Math.max(1, q - 1))}
+                  className="p-2.5"
+                  aria-label="تقليل"
+                >
                   <Minus className="h-4 w-4" />
                 </button>
               </div>
@@ -153,7 +172,13 @@ function ProductPage() {
           )}
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Button variant="hero" size="lg" className="flex-1" disabled={soldOut} onClick={() => addToCart(true)}>
+            <Button
+              variant="hero"
+              size="lg"
+              className="flex-1"
+              disabled={soldOut}
+              onClick={() => addToCart(true)}
+            >
               {soldOut ? "نفدت الكمية" : "اطلب الآن — الدفع عند الاستلام"}
             </Button>
             {!soldOut && (
@@ -167,7 +192,9 @@ function ProductPage() {
           {product.description && (
             <div className="mt-8">
               <h2 className="mb-3 text-lg font-bold">تفاصيل المنتج</h2>
-              <p className="whitespace-pre-line leading-8 text-foreground/80">{product.description}</p>
+              <p className="whitespace-pre-line leading-8 text-foreground/80">
+                {product.description}
+              </p>
             </div>
           )}
         </div>

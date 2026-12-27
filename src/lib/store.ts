@@ -62,6 +62,9 @@ export const COUNTRIES: Record<
   AE: { label: "الإمارات", currency: "AED", currencyLabel: "د.إ", phoneHint: "05XXXXXXXX" },
 };
 
+/** The only country new orders are accepted from: supplier SKUs are UAE stock. */
+export const STORE_COUNTRY: Country = "AE";
+
 /** Prices are stored in SAR. UAE customers pay in AED at the fixed peg (3.6725 / 3.75). */
 export const AED_PER_SAR = 0.9793;
 
@@ -71,10 +74,31 @@ export function localPrice(sar: number | string | null | undefined, country: Cou
   return country === "AE" ? Math.ceil(Math.round(n * AED_PER_SAR * 1e6) / 1e6) : n;
 }
 
-export function formatPrice(value: number | string | null | undefined, country: Country = "SA") {
+/** A stored cost in AED, to the fils. Costs are not rounded up like selling prices. */
+export function costInAed(sar: number | string | null | undefined) {
+  return Math.round(Number(sar ?? 0) * AED_PER_SAR * 100) / 100;
+}
+
+/**
+ * AED amount typed by the admin, as the SAR value to store. Rounded down so that
+ * localPrice() gives back the same whole dirham amount.
+ */
+export function sarFromAed(aed: number) {
+  return Math.floor((aed / AED_PER_SAR) * 100) / 100;
+}
+
+export function formatPrice(
+  value: number | string | null | undefined,
+  country: Country = STORE_COUNTRY,
+) {
   const n = Number(value ?? 0);
   const label = COUNTRIES[country].currencyLabel;
   return `${n.toLocaleString("ar-SA-u-nu-latn", { maximumFractionDigits: 2 })} ${label}`;
+}
+
+/** A stored (SAR) selling price, formatted as the customer pays it. */
+export function displayPrice(sar: number | string | null | undefined) {
+  return formatPrice(localPrice(sar, STORE_COUNTRY));
 }
 
 /** Only https image links are rendered; anything else is dropped. */

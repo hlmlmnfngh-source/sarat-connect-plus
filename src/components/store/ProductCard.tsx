@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ImageOff } from "lucide-react";
-import { discountPercent, formatPrice, type PublicStoreProduct } from "@/lib/store";
+import { discountPercent, displayPrice, type PublicStoreProduct } from "@/lib/store";
 
 export function ProductCard({ product }: { product: PublicStoreProduct }) {
   const off = discountPercent(product);
@@ -39,11 +39,11 @@ export function ProductCard({ product }: { product: PublicStoreProduct }) {
         <h3 className="line-clamp-2 text-sm font-bold text-foreground">{product.name}</h3>
         <div className="mt-auto flex items-baseline gap-2">
           <span className="text-base font-extrabold text-primary">
-            {formatPrice(product.price)}
+            {displayPrice(product.price)}
           </span>
           {off > 0 && (
             <span className="text-xs text-muted-foreground line-through">
-              {formatPrice(product.compare_at_price)}
+              {displayPrice(product.compare_at_price)}
             </span>
           )}
         </div>

@@ -26,7 +26,7 @@ export const Route = createFileRoute("/")({
       { title: `${STORE_NAME} — تسوق بالدفع عند الاستلام` },
       {
         name: "description",
-        content: "منتجات مختارة بتوصيل سريع لكل مدن السعودية والإمارات، والدفع نقداً عند الاستلام.",
+        content: "منتجات مختارة بتوصيل سريع لكل مدن الإمارات، والدفع نقداً عند الاستلام.",
       },
       { property: "og:title", content: `${STORE_NAME} — تسوق بالدفع عند الاستلام` },
     ],
@@ -68,7 +68,7 @@ function StoreHome() {
         <div className="container mx-auto px-4 py-12 text-center lg:px-6 lg:py-16">
           <h1 className="text-3xl font-extrabold md:text-5xl">اطلب الآن وادفع عند الاستلام</h1>
           <p className="mx-auto mt-4 max-w-xl text-primary-foreground/80">
-            منتجات مختارة بعناية بتوصيل لباب بيتك في السعودية والإمارات.
+            منتجات مختارة بعناية بتوصيل لباب بيتك في الإمارات.
           </p>
           <a
             href="#products"

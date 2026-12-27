@@ -30,7 +30,7 @@ export function StoreFooter() {
             <span className="text-2xl font-extrabold">{STORE_NAME}</span>
           </div>
           <p className="text-sm text-primary-foreground/70">
-            منتجات مختارة بعناية، توصيل سريع، والدفع نقداً عند الاستلام في السعودية والإمارات.
+            منتجات مختارة بعناية، توصيل سريع، والدفع نقداً عند الاستلام في الإمارات.
           </p>
         </div>
         <div>

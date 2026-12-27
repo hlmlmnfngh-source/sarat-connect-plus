@@ -23,7 +23,7 @@ export const Route = createFileRoute("/order-success")({
 
 function OrderSuccess() {
   const { n, total, c } = Route.useSearch();
-  const country: Country = c ?? "SA";
+  const country: Country = c ?? "AE";
   return (
     <PageShell>
       <div className="container mx-auto max-w-lg px-4 py-16 text-center">
