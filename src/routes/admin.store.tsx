@@ -20,7 +20,13 @@ import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import {
   buildCategoryTree,
+  AED_PER_SAR,
+  costInAed,
+  displayPrice,
   formatPrice,
+  localPrice,
+  sarFromAed,
+  STORE_COUNTRY,
   safeImageUrl,
   type Country,
   type StoreCategory,
@@ -814,7 +820,7 @@ function ProductsTab() {
       ) : (
         <div className="space-y-2">
           {products.map((p) => {
-            const margin = Number(p.price) - Number(p.cost_price);
+            const margin = localPrice(p.price, STORE_COUNTRY) - costInAed(p.cost_price);
             return (
               <div
                 key={p.id}
@@ -831,8 +837,8 @@ function ProductsTab() {
                     {!p.is_active && <span className="text-xs text-muted-foreground">(مخفي)</span>}
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    بيع {formatPrice(p.price)} · جملة {formatPrice(p.cost_price)} · ربح القطعة{" "}
-                    {formatPrice(margin)} · مخزون {p.stock}
+                    بيع {displayPrice(p.price)} · جملة {formatPrice(costInAed(p.cost_price))} · ربح
+                    القطعة {formatPrice(margin)} · مخزون {p.stock}
                   </div>
                 </div>
                 <button
@@ -875,10 +881,13 @@ function ProductEditor({ product, onDone }: { product: StoreProduct | null; onDo
       category: product.category,
       category_id: product.category_id ?? "",
       description: product.description,
-      price: String(product.price),
-      compare_at_price: product.compare_at_price == null ? "" : String(product.compare_at_price),
-      cost_price: String(product.cost_price),
-      shipping_fee: String(product.shipping_fee),
+      price: String(localPrice(product.price, STORE_COUNTRY)),
+      compare_at_price:
+        product.compare_at_price == null
+          ? ""
+          : String(localPrice(product.compare_at_price, STORE_COUNTRY)),
+      cost_price: String(costInAed(product.cost_price)),
+      shipping_fee: String(localPrice(product.shipping_fee, STORE_COUNTRY)),
       stock: String(product.stock),
       supplier: product.supplier,
       supplier_sku: product.supplier_sku ?? "",
@@ -919,18 +928,20 @@ function ProductEditor({ product, onDone }: { product: StoreProduct | null; onDo
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     const price = Number(f.price);
+    const whole = [f.price, f.compare_at_price, f.shipping_fee].map((v) => Number(v || 0));
     if (!f.name.trim()) return toast.error("اكتب اسم المنتج");
     if (!(price > 0)) return toast.error("اكتب سعر البيع");
+    if (!whole.every(Number.isInteger)) return toast.error("اكتب الأسعار بدراهم كاملة بدون كسور");
     const row = {
       name: f.name.trim(),
       slug: f.slug.trim() ? slugify(f.slug) : slugify(f.name),
       category: categoryName(f.category_id) || f.category.trim() || "عام",
       category_id: f.category_id || null,
       description: f.description,
-      price,
-      compare_at_price: f.compare_at_price ? Number(f.compare_at_price) : null,
-      cost_price: Number(f.cost_price) || 0,
-      shipping_fee: Number(f.shipping_fee) || 0,
+      price: sarFromAed(price),
+      compare_at_price: f.compare_at_price ? sarFromAed(Number(f.compare_at_price)) : null,
+      cost_price: Math.round(((Number(f.cost_price) || 0) / AED_PER_SAR) * 100) / 100,
+      shipping_fee: sarFromAed(Number(f.shipping_fee) || 0),
       stock: Math.max(0, Math.floor(Number(f.stock) || 0)),
       supplier: f.supplier.trim() || "زنبيل",
       supplier_sku: f.supplier_sku.trim() || null,
@@ -1007,10 +1018,10 @@ function ProductEditor({ product, onDone }: { product: StoreProduct | null; onDo
         </Labeled>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
-        <Labeled label="سعر البيع (ر.س)">
+        <Labeled label="سعر البيع (د.إ)">
           <input className={field} inputMode="decimal" value={f.price} onChange={set("price")} />
         </Labeled>
-        <Labeled label="السعر قبل الخصم (اختياري)">
+        <Labeled label="السعر قبل الخصم (د.إ، اختياري)">
           <input
             className={field}
             inputMode="decimal"
@@ -1018,7 +1029,7 @@ function ProductEditor({ product, onDone }: { product: StoreProduct | null; onDo
             onChange={set("compare_at_price")}
           />
         </Labeled>
-        <Labeled label="سعر الجملة من المورد">
+        <Labeled label="سعر الجملة مع التوصيل (د.إ)">
           <input
             className={field}
             inputMode="decimal"
@@ -1026,7 +1037,7 @@ function ProductEditor({ product, onDone }: { product: StoreProduct | null; onDo
             onChange={set("cost_price")}
           />
         </Labeled>
-        <Labeled label="رسوم التوصيل على الزبون">
+        <Labeled label="رسوم التوصيل على الزبون (د.إ)">
           <input
             className={field}
             inputMode="decimal"

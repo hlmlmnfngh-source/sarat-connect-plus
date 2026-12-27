@@ -13,10 +13,10 @@ import {
   isValidPhone,
   localPrice,
   orderErrorMessage,
+  STORE_COUNTRY,
   STORE_NAME,
   trackEvent,
   useCart,
-  type Country,
 } from "@/lib/store";
 
 export const Route = createFileRoute("/cart")({
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/cart")({
 function CartPage() {
   const { lines } = useCart();
   const navigate = useNavigate();
-  const [country, setCountry] = useState<Country>("SA");
+  const country = STORE_COUNTRY;
   const [form, setForm] = useState({ name: "", phone: "", city: "", address: "", notes: "" });
   const [submitting, setSubmitting] = useState(false);
 
@@ -200,18 +200,9 @@ function CartPage() {
             ما في دفع الآن. بنتصل فيك نأكد الطلب، وبتدفع لما يوصلك.
           </p>
           <form onSubmit={submit} className="space-y-4">
-            <div className="grid grid-cols-2 gap-2">
-              {(Object.keys(COUNTRIES) as Country[]).map((c) => (
-                <button
-                  type="button"
-                  key={c}
-                  onClick={() => setCountry(c)}
-                  className={`h-11 rounded-xl border text-sm font-bold ${country === c ? "border-accent bg-accent-soft text-accent" : "border-input"}`}
-                >
-                  {COUNTRIES[c].label}
-                </button>
-              ))}
-            </div>
+            <p className="rounded-xl bg-muted px-4 py-3 text-sm font-bold">
+              التوصيل داخل الإمارات فقط
+            </p>
             <input
               className={field}
               placeholder="الاسم الكامل"

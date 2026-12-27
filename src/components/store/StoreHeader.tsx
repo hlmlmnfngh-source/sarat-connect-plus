@@ -39,7 +39,7 @@ export function StoreHeader() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/90 backdrop-blur-md">
       <div className="bg-primary py-1.5 text-center text-xs font-bold text-primary-foreground">
-        الدفع عند الاستلام · توصيل لكل مدن السعودية والإمارات
+        الدفع عند الاستلام · توصيل لكل مدن الإمارات
       </div>
       <div className="container mx-auto flex h-16 items-center gap-4 px-4 lg:px-6">
         <Link to="/" className="flex items-center gap-2">

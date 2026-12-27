@@ -90,12 +90,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "سرعات — تسوق بالدفع عند الاستلام" },
       {
         name: "description",
-        content: "منتجات مختارة بتوصيل سريع لكل مدن السعودية والإمارات، والدفع نقداً عند الاستلام.",
+        content: "منتجات مختارة بتوصيل سريع لكل مدن الإمارات، والدفع نقداً عند الاستلام.",
       },
       { property: "og:title", content: "سرعات — تسوق بالدفع عند الاستلام" },
       {
         property: "og:description",
-        content: "منتجات مختارة بتوصيل سريع لكل مدن السعودية والإمارات، والدفع نقداً عند الاستلام.",
+        content: "منتجات مختارة بتوصيل سريع لكل مدن الإمارات، والدفع نقداً عند الاستلام.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -103,7 +103,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:title", content: "سرعات — تسوق بالدفع عند الاستلام" },
       {
         name: "twitter:description",
-        content: "منتجات مختارة بتوصيل سريع لكل مدن السعودية والإمارات، والدفع نقداً عند الاستلام.",
+        content: "منتجات مختارة بتوصيل سريع لكل مدن الإمارات، والدفع نقداً عند الاستلام.",
       },
     ],
     links: [
